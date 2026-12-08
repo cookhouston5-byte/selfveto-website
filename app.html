@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your plan — SelfVeto</title>
+  <meta name="description" content="Your SelfVeto dashboard: your plan, your blocked websites, and your AI connector.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="icon.png" alt="SelfVeto Moai icon">
+        <span>SelfVeto</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#connect-ai">Connect your AI</a>
+        <a href="app.html">Dashboard</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <div class="user-chip" id="user-chip" hidden>
+        <span class="email" id="user-email"></span>
+        <button type="button" class="btn-ghost btn-small" id="signout-btn">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="dash-head hex-wrap">
+      <svg class="hex-field" viewBox="0 0 1080 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="rgba(198,161,91,0.14)" stroke-width="1.5">
+          <polygon points="120,36 166.8,63 166.8,117 120,144 73.2,117 73.2,63" fill="rgba(22,34,60,0.5)"/>
+          <polygon points="250,146 279.4,163 279.4,197 250,214 220.6,197 220.6,163"/>
+          <polygon points="430,44 452.5,57 452.5,83 430,96 407.5,83 407.5,57"/>
+          <polygon points="600,86 655.4,118 655.4,182 600,214 544.6,182 544.6,118" fill="rgba(22,34,60,0.45)"/>
+          <polygon points="790,40 824.6,60 824.6,100 790,120 755.4,100 755.4,60"/>
+          <polygon points="930,138 975,164 975,216 930,242 885,216 885,164" fill="rgba(22,34,60,0.5)"/>
+          <polygon points="1040,32 1064.2,46 1064.2,74 1040,88 1015.8,74 1015.8,46"/>
+          <polygon points="60,256 98.1,278 98.1,322 60,344 21.9,322 21.9,278"/>
+          <polygon points="340,300 366,315 366,345 340,360 314,345 314,315"/>
+          <polygon points="720,284 751.2,302 751.2,338 720,356 688.8,338 688.8,302" fill="rgba(22,34,60,0.4)"/>
+          <polygon points="1010,306 1030.8,318 1030.8,342 1010,354 989.2,342 989.2,318"/>
+        </g>
+        <g fill="rgba(198,161,91,0.35)">
+          <circle cx="205" cy="120" r="2.2"/>
+          <circle cx="520" cy="180" r="2.2"/>
+          <circle cx="700" cy="70" r="2.2"/>
+          <circle cx="855" cy="250" r="2.2"/>
+          <circle cx="180" cy="330" r="2.2"/>
+          <circle cx="480" cy="330" r="2.2"/>
+          <circle cx="985" cy="120" r="2.2"/>
+        </g>
+      </svg>
+      <div class="wrap">
+        <h1>Your plan</h1>
+        <p>The same plan your phone enforces — plus the two things this website is for: connecting your AI, and pairing the VC for Web browser extension.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <!-- Loading -->
+      <section id="state-loading">
+        <div class="notice"><strong>Loading your plan…</strong></div>
+      </section>
+
+      <!-- Signed out -->
+      <section id="state-signedout" hidden>
+        <div class="notice">
+          <strong>You're not signed in.</strong><br>
+          Sign in with the same Google account you use in the app and your plan, blocked websites, and connector will be here.
+          <br><a class="btn-gold" href="index.html">Continue with Google</a>
+          <p class="status-line error" id="signedout-status" role="status"></p>
+        </div>
+      </section>
+
+      <!-- Load error -->
+      <section id="state-error" hidden>
+        <div class="notice error">
+          <strong>Your plan didn't load.</strong><br>
+          <span id="error-detail">Something went wrong talking to SelfVeto.</span>
+          <br><button type="button" class="btn-ghost" id="retry-btn">Try again</button>
+        </div>
+      </section>
+
+      <!-- No plan yet -->
+      <section id="state-noplan" hidden>
+        <div class="notice">
+          <strong>No plan yet.</strong><br>
+          You're signed in, but there's no active SelfVeto plan on this account yet. Set one up in the SelfVeto app — pick the apps, when they're blocked, and how strict — and it will show up here, connector and blocked websites included.
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <div class="dash-grid" id="dash" hidden>
+
+        <article class="dash-card">
+          <h2>Your plan</h2>
+          <p class="card-sub">Set up and changed in the SelfVeto app; shown here exactly as your phone enforces it.</p>
+          <ul class="stat-list">
+            <li>
+              <span class="k">Mode</span>
+              <span class="v" id="plan-mode">—<small id="plan-mode-sub"></small></span>
+            </li>
+            <li>
+              <span class="k">Excuse flow</span>
+              <span class="v" id="plan-excuse">—</span>
+            </li>
+            <li id="plan-penalty-row" hidden>
+              <span class="k">Hard-mode penalty</span>
+              <span class="v" id="plan-penalty">—</span>
+            </li>
+          </ul>
+          <h3 style="margin:20px 0 4px;font-size:1.02rem;">Blocked windows</h3>
+          <ul class="sub-list" id="plan-windows"></ul>
+          <h3 style="margin:20px 0 4px;font-size:1.02rem;">Daily limits</h3>
+          <ul class="sub-list" id="plan-limits"></ul>
+          <div id="plan-ai-apps-block" hidden>
+            <h3 style="margin:20px 0 4px;font-size:1.02rem;">Blocked outright by your AI</h3>
+            <ul class="sub-list" id="plan-ai-apps"></ul>
+          </div>
+        </article>
+
+        <article class="dash-card">
+          <h2>Connect your AI</h2>
+          <p class="card-sub">Your AI can coach you — if you connect it. Paste the connector link into Claude, Grok, or Muse, and your AI can see your plan, start focus sessions, and adjust your limits — always with your permission, and it can never change what you pay. Blocking keeps working whether or not you connect anything.</p>
+          <div class="code-row">
+            <div class="code-box" id="connector-url">https://selfveto-mcp.onrender.com/mcp</div>
+            <button type="button" class="btn-ghost copy-btn" id="copy-connector">Copy connector link</button>
+          </div>
+          <button type="button" class="btn-gold" id="copy-token">Copy my connect token</button>
+          <p class="copy-status" id="copy-status" role="status"></p>
+          <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">The token proves to the connector that it's you. It expires after a while (about an hour) — when your AI stops connecting, copy a fresh one from here.</p>
+          <ul class="stat-list" style="margin-top:14px;">
+            <li>
+              <span class="k">AI control</span>
+              <span class="v"><span class="pill" id="ai-control-pill">—</span></span>
+            </li>
+          </ul>
+          <div class="toggle-row">
+            <button type="button" class="switch" id="ai-toggle" role="switch" aria-checked="false" aria-label="AI control">
+              <span class="knob"></span>
+            </button>
+            <span class="toggle-label" id="ai-toggle-label">Turn AI control on</span>
+          </div>
+          <p class="copy-status" id="ai-status" role="status"></p>
+          <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">While AI control is on, a connected AI can adjust your daily limits, block or unblock websites and apps outright, and start focus sessions. It can <strong>never</strong> change your penalty, hard mode, or anything about money — those are yours alone. While it's off, a connected AI can see your plan but can't change it.</p>
+        </article>
+
+        <article class="dash-card wide">
+          <h2>Websites you block</h2>
+          <p class="card-sub">The VC for Web extension enforces this list in your browser — a listed site blocks itself and all its subdomains, with the same excuse flow as the app.</p>
+          <ul class="site-chips" id="site-chips"></ul>
+          <p class="empty-note" id="sites-empty" hidden>No websites on your list yet. Add one below — or in the app, under Edit my plan, step 1, "Popular websites" — and it will show up here and in your browser.</p>
+          <form class="site-form" id="site-form">
+            <input type="text" id="site-input" placeholder="youtube.com" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Website to block">
+            <button type="submit" class="btn-gold" id="site-add-btn">Block site</button>
+          </form>
+          <p class="copy-status" id="sites-status" role="status"></p>
+          <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">Type a domain or paste a full link — it's trimmed down to the bare domain, which covers all its subdomains. Changes save to your plan right away; the extension picks them up on its next sync. You can also ask your connected AI to add or remove a site whenever AI control is on.</p>
+        </article>
+
+        <article class="dash-card wide" id="extension">
+          <h2>Get the extension — VC for Web</h2>
+          <p class="card-sub">SelfVeto for your browser: it blocks the websites on the list above, and when you try to open one you get the same excuse flow as the phone — write your reason, sit out the 45-second cooldown, then decide. Proceeding lifts that one site for 15 minutes.</p>
+          <ol class="steps">
+            <li><strong>Get the extension folder.</strong> VC for Web is in early testing and loads as an unpacked extension (a Web Store listing comes later). Use the <code>extension/</code> folder from the SelfVeto project.</li>
+            <li><strong>Open the extensions page.</strong> In Chrome go to <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) and turn on <strong>Developer mode</strong> (top right).</li>
+            <li><strong>Load it.</strong> Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder. Pin the SelfVeto icon to your toolbar.</li>
+            <li><strong>Pair by signing in.</strong> Click the SelfVeto icon and choose <strong>Continue with Google</strong> — with the <strong>same Google account</strong> you use in the app. That's the pairing: no codes, no cables. The extension pulls your plan and blocked websites within about five minutes (or right away with its <strong>Sync now</strong> button).</li>
+          </ol>
+          <p style="color:var(--muted);font-size:0.94rem;">One-time setup detail: the extension asks for the project's public key on its Options page (Options → Backend) — the same public key this website uses. It's designed to live inside clients; the real guarding happens on the server.</p>
+        </article>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="coming-soon">Coming soon to Google Play</p>
+      <nav class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="mailto:cookhouston5@gmail.com">Contact: cookhouston5@gmail.com</a>
+      </nav>
+      <p>&copy; 2026 SelfVeto</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

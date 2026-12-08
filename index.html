@@ -23,6 +23,7 @@
       <nav class="main-nav">
         <a href="#features">Features</a>
         <a href="#connect-ai">Connect your AI</a>
+        <a href="app.html">Dashboard</a>
         <a href="terms.html">Terms</a>
         <a href="privacy.html">Privacy</a>
       </nav>
@@ -30,11 +31,58 @@
   </header>
 
   <main>
-    <div class="hero wrap">
-      <img class="hero-icon" src="icon.png" alt="SelfVeto Moai icon">
-      <h1>Your phone. Your rules. <span class="gold">Your call.</span></h1>
-      <p class="subline">Pick the apps that pull you in, choose when they're blocked and how strict — and SelfVeto holds the line. You set it up once; it stands guard every time your willpower is having an off day.</p>
-      <span class="free-note">Blocking is free — no subscription, ever</span>
+    <div class="hero hex-wrap">
+      <svg class="hex-field" viewBox="0 0 1080 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="rgba(198,161,91,0.14)" stroke-width="1.5">
+          <polygon points="120,36 166.8,63 166.8,117 120,144 73.2,117 73.2,63" fill="rgba(22,34,60,0.5)"/>
+          <polygon points="250,146 279.4,163 279.4,197 250,214 220.6,197 220.6,163"/>
+          <polygon points="430,44 452.5,57 452.5,83 430,96 407.5,83 407.5,57"/>
+          <polygon points="600,86 655.4,118 655.4,182 600,214 544.6,182 544.6,118" fill="rgba(22,34,60,0.45)"/>
+          <polygon points="790,40 824.6,60 824.6,100 790,120 755.4,100 755.4,60"/>
+          <polygon points="930,138 975,164 975,216 930,242 885,216 885,164" fill="rgba(22,34,60,0.5)"/>
+          <polygon points="1040,32 1064.2,46 1064.2,74 1040,88 1015.8,74 1015.8,46"/>
+          <polygon points="60,256 98.1,278 98.1,322 60,344 21.9,322 21.9,278"/>
+          <polygon points="340,300 366,315 366,345 340,360 314,345 314,315"/>
+          <polygon points="720,284 751.2,302 751.2,338 720,356 688.8,338 688.8,302" fill="rgba(22,34,60,0.4)"/>
+          <polygon points="1010,306 1030.8,318 1030.8,342 1010,354 989.2,342 989.2,318"/>
+        </g>
+        <g fill="rgba(198,161,91,0.35)">
+          <circle cx="205" cy="120" r="2.2"/>
+          <circle cx="520" cy="180" r="2.2"/>
+          <circle cx="700" cy="70" r="2.2"/>
+          <circle cx="855" cy="250" r="2.2"/>
+          <circle cx="180" cy="330" r="2.2"/>
+          <circle cx="480" cy="330" r="2.2"/>
+          <circle cx="985" cy="120" r="2.2"/>
+        </g>
+      </svg>
+      <div class="wrap">
+        <img class="hero-icon" src="icon.png" alt="SelfVeto Moai icon">
+        <h1>Your phone. Your rules. <span class="gold">Your call.</span></h1>
+        <p class="subline">Pick the apps that pull you in, choose when they're blocked and how strict — and SelfVeto holds the line. You set it up once; it stands guard every time your willpower is having an off day.</p>
+        <span class="free-note">Blocking is free — no subscription, ever</span>
+
+        <div class="signin-card" id="signin-card">
+          <div id="signin-form">
+            <h2>Sign in to your plan</h2>
+            <p>Same account as the app — your plan, your blocked websites, and your AI connector all live here.</p>
+            <label class="agree-row" for="agree-terms">
+              <input type="checkbox" id="agree-terms">
+              <span>I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a></span>
+            </label>
+            <button type="button" class="btn-gold" id="google-signin" disabled>Continue with Google</button>
+            <p class="signin-note">Continue with Apple is coming later.</p>
+            <p class="status-line" id="signin-status" role="status"></p>
+          </div>
+          <div id="signedin-box" hidden>
+            <h2>You're signed in</h2>
+            <p>Signed in as <strong id="signedin-email"></strong>. Your plan and connector are on your dashboard.</p>
+            <a class="btn-gold" href="app.html">Open your dashboard</a>
+            <p class="signin-note"><a href="#" id="signout-link">Sign out</a></p>
+            <p class="status-line" id="signedin-status" role="status"></p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <section id="features" class="wrap">
@@ -64,7 +112,16 @@
         <h2>Connect your AI</h2>
         <p>SelfVeto works with the AI you already use. Connect <strong>Claude, Grok, or Muse</strong> through the connector and your AI can see your plan, start focus sessions, and adjust limits — always within the settings you've allowed.</p>
         <p>Connector: <code>https://selfveto-mcp.onrender.com/mcp</code></p>
+        <p>Sign in above and your <a href="app.html">dashboard</a> gives you the connector link and your personal connect token, ready to copy into your AI.</p>
         <p>Bring your own AI, or don't — SelfVeto's built-in rules handle the day-to-day on their own. <strong>Blocking never depends on an AI being connected.</strong></p>
+      </div>
+    </section>
+
+    <section id="extension" class="wrap">
+      <div class="panel">
+        <h2>SelfVeto for your browser</h2>
+        <p><strong>VC for Web</strong> is the SelfVeto browser extension: it blocks the websites on your plan's blocked list — the same list, the same excuse flow, the same cooldown — right in Chrome or Edge. The phone blocks apps; the browser blocks sites; both answer to the same plan.</p>
+        <p>Install and pairing instructions are on your <a href="app.html#extension">dashboard</a> — pairing is just signing in with the same Google account.</p>
       </div>
     </section>
 
@@ -80,6 +137,7 @@
     <div class="wrap">
       <p class="coming-soon">Coming soon to Google Play</p>
       <nav class="footer-links">
+        <a href="app.html">Dashboard</a>
         <a href="terms.html">Terms</a>
         <a href="privacy.html">Privacy</a>
         <a href="mailto:cookhouston5@gmail.com">Contact: cookhouston5@gmail.com</a>
@@ -87,6 +145,86 @@
       <p>&copy; 2026 SelfVeto</p>
     </div>
   </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // Landing sign-in card. Mirrors the app: Google is primary, and
+    // every sign-in method stays disabled until the Terms + Privacy
+    // agreement is checked (the acceptance is remembered on this
+    // device, like the app remembers it).
+    (function () {
+      var checkbox = document.getElementById("agree-terms");
+      var button = document.getElementById("google-signin");
+      var status = document.getElementById("signin-status");
+      var form = document.getElementById("signin-form");
+      var box = document.getElementById("signedin-box");
+
+      function setStatus(text, isError) {
+        status.textContent = text || "";
+        status.className = "status-line" + (isError ? " error" : "");
+      }
+
+      try {
+        if (window.localStorage.getItem(SELFVETO_TERMS_KEY) === "1") {
+          checkbox.checked = true;
+        }
+      } catch (e) { /* private mode — leave unchecked */ }
+
+      function syncButton() {
+        button.disabled = !checkbox.checked;
+        try {
+          window.localStorage.setItem(
+            SELFVETO_TERMS_KEY,
+            checkbox.checked ? "1" : "0",
+          );
+        } catch (e) { /* ignore */ }
+      }
+      checkbox.addEventListener("change", syncButton);
+      syncButton();
+
+      if (!svSdkReady()) {
+        setStatus("Sign-in couldn't load — check your connection and refresh the page.", true);
+        button.disabled = true;
+        return;
+      }
+      if (!svConfigReady()) {
+        setStatus("Sign-in is being switched on — check back shortly.", false);
+        button.disabled = true;
+        checkbox.disabled = true;
+        return;
+      }
+
+      button.addEventListener("click", function () {
+        setStatus("Taking you to Google…");
+        svSignInWithGoogle().catch(function (err) {
+          setStatus("Sign-in didn't start: " + (err.message || err), true);
+        });
+      });
+
+      document
+        .getElementById("signout-link")
+        .addEventListener("click", function (event) {
+          event.preventDefault();
+          svSignOut();
+        });
+
+      svGetSession().then(function (result) {
+        if (result.error) {
+          setStatus("Sign-in didn't finish: " + result.error, true);
+        }
+        var session = result.session;
+        if (session) {
+          document.getElementById("signedin-email").textContent =
+            (session.user && session.user.email) || "your account";
+          form.hidden = true;
+          box.hidden = false;
+        }
+      }).catch(function () {
+        // Stay on the sign-in form; the button above still works.
+      });
+    })();
+  </script>
 
 </body>
 </html>
