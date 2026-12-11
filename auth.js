@@ -193,6 +193,48 @@ async function svPostPolicy(accessToken, payload) {
 }
 
 // ---------------------------------------------------------------------------
+// Permanent connect tokens — the agent-tokens function.
+// ---------------------------------------------------------------------------
+
+// Create / list / revoke the user's permanent connect tokens (svag_…).
+// Payload is one of:
+//   { action: "create", name? } → { id, token, token_prefix, scopes, hint }
+//                                 (the raw token is returned ONCE)
+//   { action: "list" }          → { credentials: [...] } (no secrets)
+//   { action: "revoke", id }    → { id, revoked: true }
+// The caller presents their own session JWT; a token itself can never
+// mint or revoke tokens. Throws an Error carrying the backend's words.
+async function svAgentTokens(accessToken, payload) {
+  var response = await fetch(
+    SELFVETO_SUPABASE_URL + "/functions/v1/agent-tokens",
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + accessToken,
+        apikey: SELFVETO_ANON_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+  var text = await response.text();
+  var parsed = null;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch (e) {
+    // Non-JSON body — report raw text below.
+  }
+  if (!response.ok) {
+    throw new Error(
+      (parsed && (parsed.hint || parsed.error)) ||
+        text ||
+        "token request failed (" + response.status + ")",
+    );
+  }
+  return parsed;
+}
+
+// ---------------------------------------------------------------------------
 // Small shared helpers
 // ---------------------------------------------------------------------------
 

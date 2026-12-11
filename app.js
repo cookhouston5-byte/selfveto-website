@@ -6,8 +6,11 @@
 // settings are editable right here through the policy function's
 // user-scoped POST actions: the blocked-websites list
 // (set_blocked_sites) and the AI-control flag (set_ai_controlled).
-// Agent writes still go through ai-policy with a service
-// credential; the browser only ever presents the user's own JWT.
+// The Connect card manages permanent connect tokens (svag_…) through
+// the agent-tokens function: create (shown once), list, revoke. The
+// browser only ever presents the user's own JWT; the permanent token
+// itself is what the user pastes into their AI, and it never expires
+// on its own — revoking it here is how access ends.
 
 "use strict";
 
@@ -251,6 +254,7 @@
       }
       renderAll(policy);
       show("dash");
+      loadTokens();
     } catch (err) {
       document.getElementById("error-detail").textContent =
         "Something went wrong talking to SelfVeto (" +
@@ -386,28 +390,132 @@
       .addEventListener("click", function () { toggleAiControl(); });
   }
 
-  function wireCopyButtons() {
-    var status = document.getElementById("copy-status");
-    function note(text) {
-      status.textContent = text;
+  // --- permanent connect tokens -------------------------------------------------
+  //
+  // The token the user pastes into their AI. Permanent until revoked —
+  // no hourly expiry, no re-pairing. Raw token shown exactly once, at
+  // creation; the list below only ever shows prefix + dates.
+
+  var tokensBusy = false;
+
+  function tokenNote(text, isError) {
+    var el = document.getElementById("copy-status");
+    el.textContent = text;
+    el.className = "copy-status" + (isError ? " error" : "");
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "never";
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? "never" : d.toLocaleDateString();
+  }
+
+  function renderTokens(credentials) {
+    var list = document.getElementById("token-list");
+    list.innerHTML = "";
+    var live = (credentials || []).filter(function (c) { return !c.revoked_at; });
+    document.getElementById("tokens-empty").hidden = live.length > 0;
+    live.forEach(function (cred) {
+      var li = document.createElement("li");
+      var info = document.createElement("span");
+      info.textContent =
+        (cred.name || "Connect token") + " · " + cred.token_prefix + "… · " +
+        "created " + fmtDate(cred.created_at) + " · last used " +
+        fmtDate(cred.last_used_at);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-ghost btn-small";
+      btn.textContent = "Revoke";
+      btn.addEventListener("click", function () { revokeToken(cred); });
+      li.appendChild(info);
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  async function loadTokens() {
+    if (!currentSession) return;
+    try {
+      var result = await svAgentTokens(currentSession.access_token, {
+        action: "list",
+      });
+      renderTokens(result.credentials);
+    } catch (err) {
+      tokenNote(
+        "Couldn't load your connect tokens (" +
+          (err.message || "unknown error") + ").",
+        true,
+      );
     }
+  }
+
+  async function createToken() {
+    if (tokensBusy || !currentSession) return;
+    tokensBusy = true;
+    var btn = document.getElementById("create-token");
+    btn.disabled = true;
+    try {
+      var created = await svAgentTokens(currentSession.access_token, {
+        action: "create",
+        name: "Connect AI",
+      });
+      document.getElementById("new-token").textContent = created.token;
+      document.getElementById("new-token-row").hidden = false;
+      tokenNote(
+        "Permanent connect token created — copy it now, it's shown " +
+          "once. Paste it into your AI with the connector link; it " +
+          "keeps working until you revoke it below.",
+      );
+      loadTokens();
+    } catch (err) {
+      tokenNote(err.message || "Couldn't create a token — try again.", true);
+    } finally {
+      tokensBusy = false;
+      btn.disabled = false;
+    }
+  }
+
+  async function revokeToken(cred) {
+    if (tokensBusy || !currentSession) return;
+    tokensBusy = true;
+    try {
+      await svAgentTokens(currentSession.access_token, {
+        action: "revoke",
+        id: cred.id,
+      });
+      tokenNote(
+        "Revoked " + cred.token_prefix + "… — any AI using that token " +
+          "is disconnected. Your other tokens still work.",
+      );
+      loadTokens();
+    } catch (err) {
+      tokenNote(err.message || "Couldn't revoke that token — try again.", true);
+    } finally {
+      tokensBusy = false;
+    }
+  }
+
+  function wireCopyButtons() {
     document
       .getElementById("copy-connector")
       .addEventListener("click", function () {
         svCopyText(SELFVETO_CONNECTOR_URL)
-          .then(function () { note("Connector link copied — paste it into your AI."); })
-          .catch(function () { note("Copy didn't work — the link is in the box above."); });
+          .then(function () { tokenNote("Connector link copied — paste it into your AI."); })
+          .catch(function () { tokenNote("Copy didn't work — the link is in the box above.", true); });
       });
     document
-      .getElementById("copy-token")
+      .getElementById("create-token")
+      .addEventListener("click", function () { createToken(); });
+    document
+      .getElementById("copy-new-token")
       .addEventListener("click", function () {
-        if (!currentSession || !currentSession.access_token) {
-          note("No token available right now — sign in again and come back to this card.");
-          return;
-        }
-        svCopyText(currentSession.access_token)
-          .then(function () { note("Connect token copied."); })
-          .catch(function () { note("Copy didn't work — try again."); });
+        var token = document.getElementById("new-token").textContent;
+        if (!token) return;
+        svCopyText(token)
+          .then(function () {
+            tokenNote("Permanent connect token copied — paste it into your AI with the connector link.");
+          })
+          .catch(function () { tokenNote("Copy didn't work — select the token above and copy it manually.", true); });
       });
   }
 

@@ -133,9 +133,16 @@
             <div class="code-box" id="connector-url">https://selfveto-mcp.onrender.com/mcp</div>
             <button type="button" class="btn-ghost copy-btn" id="copy-connector">Copy connector link</button>
           </div>
-          <button type="button" class="btn-gold" id="copy-token">Copy my connect token</button>
+          <button type="button" class="btn-gold" id="create-token">Create permanent connect token</button>
+          <div class="code-row" id="new-token-row" hidden>
+            <div class="code-box" id="new-token"></div>
+            <button type="button" class="btn-ghost copy-btn" id="copy-new-token">Copy token</button>
+          </div>
           <p class="copy-status" id="copy-status" role="status"></p>
-          <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">The token proves to the connector that it's you. It expires after a while (about an hour) — when your AI stops connecting, copy a fresh one from here.</p>
+          <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">Your permanent connect token is what you paste into your AI with the connector link. It <strong>never expires on its own</strong> — it keeps working until you revoke it below, so your AI stays connected and can track your daily progress. It's shown once when created; if you lose it, create a new one and revoke the old. The AI control switch below still decides whether it can change anything.</p>
+          <h3 style="margin:20px 0 4px;font-size:1.02rem;">Your connect tokens</h3>
+          <ul class="sub-list" id="token-list"></ul>
+          <p class="empty-note" id="tokens-empty" hidden>No connect tokens yet — create one above and paste it into your AI.</p>
           <ul class="stat-list" style="margin-top:14px;">
             <li>
               <span class="k">AI control</span>
