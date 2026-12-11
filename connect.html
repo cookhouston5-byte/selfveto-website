@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect your AI — SelfVeto</title>
+  <meta name="description" content="Finish connecting your AI to SelfVeto with your permanent connect token.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="icon.png" alt="SelfVeto Moai icon">
+        <span>SelfVeto</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#connect-ai">Connect your AI</a>
+        <a href="app.html">Dashboard</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="dash-head">
+      <h1>Connect your AI</h1>
+      <p>Two things to paste into your AI — the connector link and your permanent connect token. It never expires on its own, so your AI stays connected and can track your daily progress.</p>
+    </div>
+
+    <div class="dash-grid">
+      <article class="dash-card wide" id="connect-has-token" hidden>
+        <h2>1. Copy the connector link</h2>
+        <div class="code-row">
+          <div class="code-box" id="connect-connector-url">https://selfveto-mcp.onrender.com/mcp</div>
+          <button type="button" class="btn-ghost copy-btn" id="copy-connect-connector">Copy connector link</button>
+        </div>
+
+        <h2 style="margin-top:22px;">2. Copy your permanent connect token</h2>
+        <div class="code-row">
+          <div class="code-box" id="connect-token"></div>
+          <button type="button" class="btn-ghost copy-btn" id="copy-connect-token">Copy token</button>
+        </div>
+        <p class="copy-status" id="connect-status" role="status"></p>
+
+        <h2 style="margin-top:22px;">3. Add it in your AI</h2>
+        <ol class="steps">
+          <li><strong>Claude:</strong> Settings → Connectors → <em>Add custom connector</em>, paste the connector link, and use the token as its authorization token.</li>
+          <li><strong>Grok or Muse:</strong> add a custom connector / MCP server with the connector link, and give it the token as the authorization (Bearer) token.</li>
+          <li>Then just ask your AI to check your SelfVeto plan — if it can see it, you're connected.</li>
+        </ol>
+        <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">The AI control switch in the app or dashboard still decides whether your AI can <em>change</em> anything, and it can never change what you pay. We've removed the token from your address bar; it stays on this page until you leave.</p>
+      </article>
+
+      <article class="dash-card wide" id="connect-no-token" hidden>
+        <h2>No token in this link</h2>
+        <p class="card-sub">This page finishes pairing when you scan a SelfVeto connect QR code. To get one, create a permanent connect token — the QR code appears right next to it:</p>
+        <ol class="steps">
+          <li>Open your <a href="app.html">SelfVeto dashboard</a> (or the app's <strong>Connect your AI</strong> card).</li>
+          <li>Tap <strong>Create permanent connect token</strong>.</li>
+          <li>Scan the QR code with your phone, or copy the token it shows.</li>
+        </ol>
+      </article>
+
+      <div class="notice wide" style="grid-column:1 / -1;">
+        <strong>Treat the QR code and this link like a password.</strong>
+        Anyone holding them can connect an AI to your SelfVeto account until you revoke the token in the dashboard or app. The token travelled only inside the QR code / link fragment — it was never sent to our server by this page.
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="coming-soon">Coming soon to Google Play</p>
+      <nav class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="mailto:cookhouston5@gmail.com">Contact: cookhouston5@gmail.com</a>
+      </nav>
+      <p>&copy; 2026 SelfVeto</p>
+    </div>
+  </footer>
+
+  <script src="connect.js"></script>
+  <script>svInitConnectPage();</script>
+
+</body>
+</html>

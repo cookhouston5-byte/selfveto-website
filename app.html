@@ -138,6 +138,11 @@
             <div class="code-box" id="new-token"></div>
             <button type="button" class="btn-ghost copy-btn" id="copy-new-token">Copy token</button>
           </div>
+          <div class="qr-box" id="new-token-qr" hidden>
+            <div class="qr-img" id="new-token-qr-img" role="img" aria-label="QR code to connect your AI to SelfVeto"></div>
+            <p class="qr-caption">Scan with your phone to connect your AI</p>
+            <p class="qr-sub">The QR code carries your token — treat it like a password. Anyone holding it can connect until you revoke the token below. It's only shown now, at creation.</p>
+          </div>
           <p class="copy-status" id="copy-status" role="status"></p>
           <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">Your permanent connect token is what you paste into your AI with the connector link. It <strong>never expires on its own</strong> — it keeps working until you revoke it below, so your AI stays connected and can track your daily progress. It's shown once when created; if you lose it, create a new one and revoke the old. The AI control switch below still decides whether it can change anything.</p>
           <h3 style="margin:20px 0 4px;font-size:1.02rem;">Your connect tokens</h3>
@@ -207,6 +212,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="auth.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="connect.js"></script>
   <script src="app.js"></script>
 
 </body>

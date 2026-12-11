@@ -602,6 +602,40 @@ section .section-sub {
   margin-top: 4px;
 }
 
+/* Connect QR code (shown once, at token creation). White card keeps
+   the quiet zone scanners need against the navy theme. */
+
+.qr-box {
+  margin: 14px 0 4px;
+  text-align: center;
+}
+
+.qr-box .qr-img {
+  display: inline-block;
+  background: #fff;
+  border-radius: 16px;
+  padding: 10px;
+  line-height: 0;
+}
+
+.qr-box .qr-img svg {
+  width: 220px;
+  height: 220px;
+  max-width: 70vw;
+}
+
+.qr-caption {
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.qr-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 420px;
+  margin: 4px auto 0;
+}
+
 ol.steps,
 ul.plain {
   margin: 0 0 6px 22px;

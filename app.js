@@ -7,7 +7,8 @@
 // user-scoped POST actions: the blocked-websites list
 // (set_blocked_sites) and the AI-control flag (set_ai_controlled).
 // The Connect card manages permanent connect tokens (svag_…) through
-// the agent-tokens function: create (shown once), list, revoke. The
+// the agent-tokens function: create (shown once, with a QR code for
+// phone pairing), list, revoke. The
 // browser only ever presents the user's own JWT; the permanent token
 // itself is what the user pastes into their AI, and it never expires
 // on its own — revoking it here is how access ends.
@@ -394,7 +395,10 @@
   //
   // The token the user pastes into their AI. Permanent until revoked —
   // no hourly expiry, no re-pairing. Raw token shown exactly once, at
-  // creation; the list below only ever shows prefix + dates.
+  // creation, together with a QR code encoding the connect link
+  // (connect.js; token in the URL fragment only, rendered locally).
+  // The list below only ever shows prefix + dates — it cannot
+  // re-show a token or its QR code.
 
   var tokensBusy = false;
 
@@ -461,9 +465,16 @@
       });
       document.getElementById("new-token").textContent = created.token;
       document.getElementById("new-token-row").hidden = false;
+      var qrShown = svRenderConnectQr(
+        document.getElementById("new-token-qr-img"),
+        created.token,
+      );
+      document.getElementById("new-token-qr").hidden = !qrShown;
       tokenNote(
         "Permanent connect token created — copy it now, it's shown " +
-          "once. Paste it into your AI with the connector link; it " +
+          "once" +
+          (qrShown ? ", or scan the QR code with your phone" : "") +
+          ". Paste it into your AI with the connector link; it " +
           "keeps working until you revoke it below.",
       );
       loadTokens();
@@ -483,6 +494,15 @@
         action: "revoke",
         id: cred.id,
       });
+      // If the just-created token on screen is the one revoked, clear
+      // it and its QR code so nobody scans a dead credential.
+      var shown = document.getElementById("new-token").textContent;
+      if (shown && shown.slice(0, 12) === cred.token_prefix) {
+        document.getElementById("new-token").textContent = "";
+        document.getElementById("new-token-row").hidden = true;
+        document.getElementById("new-token-qr-img").innerHTML = "";
+        document.getElementById("new-token-qr").hidden = true;
+      }
       tokenNote(
         "Revoked " + cred.token_prefix + "… — any AI using that token " +
           "is disconnected. Your other tokens still work.",
