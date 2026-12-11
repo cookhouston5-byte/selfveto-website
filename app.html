@@ -154,7 +154,7 @@
 
         <article class="dash-card wide">
           <h2>Websites you block</h2>
-          <p class="card-sub">The VC for Web extension enforces this list in your browser — a listed site blocks itself and all its subdomains, with the same excuse flow as the app.</p>
+          <p class="card-sub">This list only blocks in your browser once the <strong>VC for Web extension</strong> is installed and signed in — the list alone doesn't block anything. <a href="#extension">Download the extension below</a> (one-time, about two minutes). A listed site then blocks itself and all its subdomains.</p>
           <ul class="site-chips" id="site-chips"></ul>
           <p class="empty-note" id="sites-empty" hidden>No websites on your list yet. Add one below — or in the app, under Edit my plan, step 1, "Popular websites" — and it will show up here and in your browser.</p>
           <form class="site-form" id="site-form">
@@ -167,14 +167,18 @@
 
         <article class="dash-card wide" id="extension">
           <h2>Get the extension — VC for Web</h2>
-          <p class="card-sub">SelfVeto for your browser: it blocks the websites on the list above, and when you try to open one you get the same excuse flow as the phone — write your reason, sit out the 45-second cooldown, then decide. Proceeding lifts that one site for 15 minutes.</p>
+          <p class="card-sub">SelfVeto for your browser: it blocks the websites on the list above, and when you try to open one you get the same pause as the phone — write your reason, sit out the 45-second cooldown, then decide. Proceeding lifts that one site for 15 minutes.</p>
+          <p style="margin:14px 0;">
+            <a class="btn-gold" href="downloads/selfveto-vc-for-web.zip" download style="display:inline-block;text-decoration:none;">Download the extension (.zip)</a>
+          </p>
           <ol class="steps">
-            <li><strong>Get the extension folder.</strong> VC for Web is in early testing and loads as an unpacked extension (a Web Store listing comes later). Use the <code>extension/</code> folder from the SelfVeto project.</li>
-            <li><strong>Open the extensions page.</strong> In Chrome go to <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) and turn on <strong>Developer mode</strong> (top right).</li>
-            <li><strong>Load it.</strong> Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder. Pin the SelfVeto icon to your toolbar.</li>
-            <li><strong>Pair by signing in.</strong> Click the SelfVeto icon and choose <strong>Continue with Google</strong> — with the <strong>same Google account</strong> you use in the app. That's the pairing: no codes, no cables. The extension pulls your plan and blocked websites within about five minutes (or right away with its <strong>Sync now</strong> button).</li>
+            <li><strong>Download and unzip.</strong> Click the download button above, then unzip the file. You'll get a folder called <code>selfveto-vc-for-web</code>. Keep it somewhere permanent (like Documents) — Chrome loads the extension from that folder, so don't delete it after installing.</li>
+            <li><strong>Open the extensions page.</strong> In Chrome go to <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) and turn on <strong>Developer mode</strong> (top right). This is only needed until the Chrome Web Store listing lands.</li>
+            <li><strong>Load it.</strong> Click <strong>Load unpacked</strong> and select the <code>selfveto-vc-for-web</code> folder. Pin the SelfVeto icon to your toolbar.</li>
+            <li><strong>Pair by signing in.</strong> Click the SelfVeto icon and choose <strong>Continue with Google</strong> — with the <strong>same Google account</strong> you use in the app. That's the pairing: no codes, no keys to paste. The extension pulls your plan and blocked websites within about five minutes (or right away with its <strong>Sync now</strong> button).</li>
+            <li><strong>Test it.</strong> Add <code>youtube.com</code> to your list above (or pick a site you know is on it), then open it in a new tab — you should get the SelfVeto block page instead of the site.</li>
           </ol>
-          <p style="color:var(--muted);font-size:0.94rem;">One-time setup detail: the extension asks for the project's public key on its Options page (Options → Backend) — the same public key this website uses. It's designed to live inside clients; the real guarding happens on the server.</p>
+          <p style="color:var(--muted);font-size:0.94rem;">Works in Chrome and Edge. A one-click Chrome Web Store listing is coming; until then this download is the way in, and updates mean downloading the new zip and reloading the folder on the extensions page.</p>
         </article>
 
       </div>
