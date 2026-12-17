@@ -108,7 +108,7 @@
               <span class="v" id="plan-mode">—<small id="plan-mode-sub"></small></span>
             </li>
             <li>
-              <span class="k">Excuse flow</span>
+              <span class="k">When you open a blocked app</span>
               <span class="v" id="plan-excuse">—</span>
             </li>
             <li id="plan-penalty-row" hidden>
@@ -127,8 +127,8 @@
         </article>
 
         <article class="dash-card">
-          <h2>Connect your AI</h2>
-          <p class="card-sub">Your AI can coach you — if you connect it. Paste the connector link into Claude, Grok, or Muse, and your AI can see your plan, start focus sessions, and adjust your limits — always with your permission, and it can never change what you pay. Blocking keeps working whether or not you connect anything.</p>
+          <h2 class="glow-title">Connect your AI <span class="badge-rec">Recommended</span></h2>
+          <p class="card-sub">Your AI can coach you — if you connect it. Paste the connector link into Claude, Grok, or Muse, sign in, and approve — that's it, no token to copy. Your AI can then see your plan, start focus sessions, and adjust your limits — always with your permission, and it can never change what you pay. Blocking keeps working whether or not you connect anything.</p>
           <div class="code-row">
             <div class="code-box" id="connector-url">https://selfveto-mcp.onrender.com/mcp</div>
             <button type="button" class="btn-ghost copy-btn" id="copy-connector">Copy connector link</button>
@@ -144,7 +144,7 @@
             <p class="qr-sub">The QR code carries your token — treat it like a password. Anyone holding it can connect until you revoke the token below. It's only shown now, at creation.</p>
           </div>
           <p class="copy-status" id="copy-status" role="status"></p>
-          <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">Your permanent connect token is what you paste into your AI with the connector link. It <strong>never expires on its own</strong> — it keeps working until you revoke it below, so your AI stays connected and can track your daily progress. It's shown once when created; if you lose it, create a new one and revoke the old. The AI control switch below still decides whether it can change anything.</p>
+          <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">Prefer to connect manually, or your AI asks for a token? Create a permanent connect token below and paste it in with the connector link (the QR code works too). Either way the connection <strong>never expires on its own</strong> — it keeps working until you revoke it below, so your AI stays connected and can track your daily progress. It's shown once when created; if you lose it, create a new one and revoke the old. AI control starts ON so your AI can set up your plan — turn it off any time with the switch below. It can never change what you pay.</p>
           <h3 style="margin:20px 0 4px;font-size:1.02rem;">Your connect tokens</h3>
           <ul class="sub-list" id="token-list"></ul>
           <p class="empty-note" id="tokens-empty" hidden>No connect tokens yet — create one above and paste it into your AI.</p>
@@ -160,13 +160,38 @@
             </button>
             <span class="toggle-label" id="ai-toggle-label">Turn AI control on</span>
           </div>
+          <p class="rec-note">Recommended: people who let their AI coach them set it up once and stop tinkering — the AI adjusts the schedule as their week changes.</p>
           <p class="copy-status" id="ai-status" role="status"></p>
           <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">While AI control is on, a connected AI can adjust your daily limits, block or unblock websites and apps outright, and start focus sessions. It can <strong>never</strong> change your penalty, hard mode, or anything about money — those are yours alone. While it's off, a connected AI can see your plan but can't change it.</p>
         </article>
 
+        <article class="dash-card" id="work-passes">
+          <h2 class="glow-title">Work passes</h2>
+          <p class="card-sub">While you're working with your AI, it can open a blocked app or site for a few minutes and say what the work is. The pass closes on its own. It never charges you, and it isn't the pause.</p>
+          <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
+            <button type="button" class="btn-ghost" id="pass-on">On</button>
+            <button type="button" class="btn-ghost" id="pass-confirm">Ask me first</button>
+            <button type="button" class="btn-ghost" id="pass-off">Off</button>
+          </div>
+          <div class="toggle-row">
+            <button type="button" class="switch" id="pass-hard" role="switch" aria-checked="false" aria-label="Work passes in hard mode">
+              <span class="knob"></span>
+            </button>
+            <span class="toggle-label" id="pass-hard-label">Hard mode still needs your commitment</span>
+          </div>
+          <ul class="sub-list" id="pass-list"></ul>
+          <p class="copy-status" id="pass-status" role="status"></p>
+        </article>
+
+        <article class="dash-card wide" id="ai-prompts">
+          <h2 class="glow-title">Then just ask</h2>
+          <p class="card-sub">Once your AI is connected and AI control is on, paste one of these to build your blocking schedule. Your AI shows you the plan before it saves anything.</p>
+          <ul class="prompt-grid" id="prompt-grid"></ul>
+        </article>
+
         <article class="dash-card wide">
           <h2>Websites you block</h2>
-          <p class="card-sub">This list only blocks in your browser once the <strong>VC for Web extension</strong> is installed and signed in — the list alone doesn't block anything. <a href="#extension">Download the extension below</a> (one-time, about two minutes). A listed site then blocks itself and all its subdomains.</p>
+          <p class="card-sub">This list only blocks in your browser once the <strong>VC for Web extension</strong> is installed and signed in — the list alone doesn't block anything. <a href="#extension">Download the extension below</a> (one-time, about two minutes). A listed site then blocks itself and all its subdomains, with the same pause as the app.</p>
           <ul class="site-chips" id="site-chips"></ul>
           <p class="empty-note" id="sites-empty" hidden>No websites on your list yet. Add one below — or in the app, under Edit my plan, step 1, "Popular websites" — and it will show up here and in your browser.</p>
           <form class="site-form" id="site-form">
@@ -179,7 +204,7 @@
 
         <article class="dash-card wide" id="extension">
           <h2>Get the extension — VC for Web</h2>
-          <p class="card-sub">SelfVeto for your browser: it blocks the websites on the list above, and when you try to open one you get the same pause as the phone — write your reason, sit out the 45-second cooldown, then decide. Proceeding lifts that one site for 15 minutes.</p>
+          <p class="card-sub">SelfVeto for your browser: it blocks the websites on the list above, and when you try to open one you get the same gate as the phone — a short breather on Gentle, a 45-second pause on Standard, or your set price on Hard mode. Going ahead lifts that one site for 15 minutes.</p>
           <p style="margin:14px 0;">
             <a class="btn-gold" href="downloads/selfveto-vc-for-web.zip" download style="display:inline-block;text-decoration:none;">Download the extension (.zip)</a>
           </p>
@@ -211,6 +236,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="ai-prompts.js"></script>
   <script src="auth.js"></script>
   <script src="qrcode.js"></script>
   <script src="connect.js"></script>
