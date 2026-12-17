@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect your AI — SelfVeto</title>
+  <meta name="description" content="Approve connecting your AI to SelfVeto. No token to copy or paste.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <img src="icon.png" alt="SelfVeto Moai icon">
+        <span>SelfVeto</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#connect-ai">Connect your AI</a>
+        <a href="app.html">Dashboard</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="dash-head">
+      <h1>Connect your AI</h1>
+      <p>One tap and you're done — no token to copy or paste.</p>
+    </div>
+
+    <div class="dash-grid">
+      <article class="dash-card wide" id="consent-loading">
+        <p class="card-sub">Checking your connect request…</p>
+      </article>
+
+      <article class="dash-card wide" id="consent-signin" hidden>
+        <h2>Sign in to continue</h2>
+        <p class="card-sub"><strong id="signin-client-name">Your AI</strong> wants to connect to your SelfVeto account. Sign in with the same Google account you use in the app, then approve.</p>
+        <button type="button" class="btn-gold" id="consent-signin-btn">Continue with Google</button>
+        <p class="copy-status" id="signin-status" role="status"></p>
+      </article>
+
+      <article class="dash-card wide" id="consent-approve" hidden>
+        <h2>Allow <span id="approve-client-name">your AI</span> to connect?</h2>
+        <p class="card-sub">Signed in as <strong id="approve-email"></strong>. Approving connects this AI to your SelfVeto account:</p>
+        <ul class="steps">
+          <li>It can <strong>see your plan and daily progress</strong> — that's how it coaches you.</li>
+          <li>It can <strong>change your plan only while AI control is on</strong> (app or dashboard switch). Turn that off any time and it can look, not touch.</li>
+          <li>It can <strong>never change what you pay</strong> — penalty, hard mode, and money are yours alone.</li>
+          <li>Access is <strong>permanent until you revoke it</strong> in the dashboard or app, so it stays connected and can track progress day to day.</li>
+        </ul>
+        <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">After approving you'll be sent back to <strong id="approve-redirect-host"></strong> to finish. Only approve if you started this from your AI app just now.</p>
+        <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
+          <button type="button" class="btn-gold" id="consent-approve-btn">Approve connection</button>
+          <button type="button" class="btn-ghost" id="consent-deny-btn">Deny</button>
+        </div>
+        <p class="copy-status" id="approve-status" role="status"></p>
+      </article>
+
+      <article class="dash-card wide" id="consent-error" hidden>
+        <h2>This connect link expired</h2>
+        <p class="card-sub" id="consent-error-text">Connect requests last a few minutes. Go back to your AI app, add the SelfVeto connector again, and approve promptly. You can also connect from your <a href="app.html">dashboard</a>.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="coming-soon">Coming soon to Google Play</p>
+      <nav class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="mailto:cookhouston5@gmail.com">Contact: cookhouston5@gmail.com</a>
+      </nav>
+      <p>&copy; 2026 SelfVeto</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="oauth-consent.js"></script>
+  <script>svInitOAuthConsentPage();</script>
+
+</body>
+</html>
