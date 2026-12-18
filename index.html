@@ -58,19 +58,16 @@
       </svg>
       <div class="wrap">
         <img class="hero-icon" src="icon.png" alt="SelfVeto Moai icon">
-        <h1>Your phone. Your rules. <span class="gold">Your call.</span></h1>
-        <p class="subline">Pick the apps that pull you in, choose when they're blocked and how strict — and SelfVeto holds the line. You set it up once; it stands guard every time your willpower is having an off day.</p>
+        <h1>Cut the crap. <span class="gold">No ads, no subscriptions.</span></h1>
+        <p class="subline">This app connects with your AI and keeps you on task. Pick the apps that pull you in, choose when they're blocked and how strict — SelfVeto holds the line.</p>
         <span class="free-note">Blocking is free — no subscription, ever</span>
 
         <div class="signin-card" id="signin-card">
           <div id="signin-form">
             <h2>Sign in to your plan</h2>
             <p>Same account as the app — your plan, your blocked websites, and your AI connector all live here.</p>
-            <label class="agree-row" for="agree-terms">
-              <input type="checkbox" id="agree-terms">
-              <span>I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a></span>
-            </label>
-            <button type="button" class="btn-gold" id="google-signin" disabled>Continue with Google</button>
+            <button type="button" class="btn-gold" id="google-signin">Continue with Google</button>
+            <p class="agree-note">By continuing, you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
             <p class="signin-note">Continue with Apple is coming later.</p>
             <p class="status-line" id="signin-status" role="status"></p>
           </div>
@@ -102,7 +99,7 @@
         <article class="card">
           <p class="tier">Hard mode</p>
           <h3>Money on the line</h3>
-          <p>Opening early costs what <strong>you</strong> set — your price, your daily cap. It's <strong>off by default</strong>, and the AI can never set a charge. Used as intended, you never pay a cent.</p>
+          <p>Opening early costs what <strong>you</strong> set — your price, your daily cap. You save a card, and penalties are charged later. No deposit is collected. It's <strong>off by default</strong>, and the AI can never set a charge. Used as intended, you never pay a cent.</p>
         </article>
       </div>
     </section>
@@ -152,12 +149,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="auth.js"></script>
   <script>
-    // Landing sign-in card. Mirrors the app: Google is primary, and
-    // every sign-in method stays disabled until the Terms + Privacy
-    // agreement is checked (the acceptance is remembered on this
-    // device, like the app remembers it).
+    // Landing sign-in card. Mirrors the app: one tap on Google, with
+    // the Terms + Privacy agreement given by continuing (recorded on
+    // this device when the button is pressed, like the app does).
     (function () {
-      var checkbox = document.getElementById("agree-terms");
       var button = document.getElementById("google-signin");
       var status = document.getElementById("signin-status");
       var form = document.getElementById("signin-form");
@@ -168,24 +163,6 @@
         status.className = "status-line" + (isError ? " error" : "");
       }
 
-      try {
-        if (window.localStorage.getItem(SELFVETO_TERMS_KEY) === "1") {
-          checkbox.checked = true;
-        }
-      } catch (e) { /* private mode — leave unchecked */ }
-
-      function syncButton() {
-        button.disabled = !checkbox.checked;
-        try {
-          window.localStorage.setItem(
-            SELFVETO_TERMS_KEY,
-            checkbox.checked ? "1" : "0",
-          );
-        } catch (e) { /* ignore */ }
-      }
-      checkbox.addEventListener("change", syncButton);
-      syncButton();
-
       if (!svSdkReady()) {
         setStatus("Sign-in couldn't load — check your connection and refresh the page.", true);
         button.disabled = true;
@@ -194,13 +171,15 @@
       if (!svConfigReady()) {
         setStatus("Sign-in is being switched on — check back shortly.", false);
         button.disabled = true;
-        checkbox.disabled = true;
         return;
       }
 
       button.addEventListener("click", function () {
+        try { window.localStorage.setItem(SELFVETO_TERMS_KEY, "1"); } catch (e) { /* ignore */ }
+        button.disabled = true;
         setStatus("Taking you to Google…");
         svSignInWithGoogle().catch(function (err) {
+          button.disabled = false;
           setStatus("Sign-in didn't start: " + (err.message || err), true);
         });
       });

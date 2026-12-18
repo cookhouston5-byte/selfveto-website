@@ -148,6 +148,19 @@ function svInitConnectPage() {
           note("Copy didn't work — the link is in the box above.", true);
         });
     });
+  var promptBtn = document.getElementById("copy-connect-prompt");
+  if (promptBtn) {
+    promptBtn.addEventListener("click", function () {
+      var el = document.getElementById("connect-main-prompt");
+      svConnectCopyText(el ? el.textContent.trim() : "")
+        .then(function () {
+          note("Prompt copied — paste it into your AI and it takes it from there.");
+        })
+        .catch(function () {
+          note("Copy didn't work — select the prompt above and copy it manually.", true);
+        });
+    });
+  }
   document
     .getElementById("copy-connect-token")
     .addEventListener("click", function () {

@@ -52,8 +52,13 @@
         <ol class="steps">
           <li><strong>Claude:</strong> Settings → Connectors → <em>Add custom connector</em>, paste the connector link, and use the token as its authorization token.</li>
           <li><strong>Grok or Muse:</strong> add a custom connector / MCP server with the connector link, and give it the token as the authorization (Bearer) token.</li>
-          <li>Then just ask your AI to check your SelfVeto plan — if it can see it, you're connected.</li>
+          <li>Then paste the one prompt below — your AI takes it from there.</li>
         </ol>
+        <h2 style="margin-top:22px;">4. Paste this one prompt</h2>
+        <div class="code-row">
+          <div class="code-box" id="connect-main-prompt">You're my SelfVeto coach. Ask me what I'm making time for, which apps pull me in, and when it's worst. Then build my plan with the SelfVeto tools — block those apps and sites, set my blocking windows and daily limits, and start focus sessions when I ask. Show me the plan in plain words before you save anything. Check my focus summary each day and tell me how I'm doing; suggest one change at a time and ask before you make it.</div>
+          <button type="button" class="btn-ghost copy-btn" id="copy-connect-prompt">Copy prompt</button>
+        </div>
         <p style="color:var(--muted);font-size:0.94rem;margin-top:10px;">The AI control switch in the app or dashboard still decides whether your AI can <em>change</em> anything, and it can never change what you pay. We've removed the token from your address bar; it stays on this page until you leave.</p>
       </article>
 

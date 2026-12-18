@@ -105,12 +105,12 @@
     if (policy.excuse_flow_enabled) {
       return {
         name: "Standard",
-        sub: "Write your reason, 45-second cooldown, then you decide",
+        sub: "A 45-second pause, then you decide",
       };
     }
     return {
       name: "Gentle",
-      sub: "Breathe or solve a quick problem, then it opens for 15 minutes",
+      sub: "Take a few breaths, then it opens for 15 minutes",
     };
   }
 
@@ -124,8 +124,10 @@
     var excuse = document.getElementById("plan-excuse");
     excuse.innerHTML = "";
     var excusePill = document.createElement("span");
-    excusePill.className = "pill" + (policy.excuse_flow_enabled ? " on" : "");
-    excusePill.textContent = policy.excuse_flow_enabled ? "On" : "Off";
+    excusePill.className = "pill on";
+    excusePill.textContent = policy.hard_mode
+      ? "Pay to unlock"
+      : policy.excuse_flow_enabled ? "45-second pause" : "Breathe first";
     excuse.appendChild(excusePill);
 
     var penaltyRow = document.getElementById("plan-penalty-row");
@@ -152,7 +154,11 @@
     schedules.forEach(function (w) {
       var li = document.createElement("li");
       var left = document.createElement("span");
-      left.textContent = fmtDays(w.daysOfWeek);
+      var groups = policy.app_groups || {};
+      var who = w.group
+        ? " · " + ((groups[w.group] && groups[w.group].label) || w.group) + " only"
+        : "";
+      left.textContent = (w.date ? "Only on " + w.date : fmtDays(w.daysOfWeek)) + who;
       var right = document.createElement("span");
       right.className = "mins";
       right.textContent = fmtWindow(w);
@@ -208,8 +214,8 @@
     toggle.setAttribute("aria-checked", on ? "true" : "false");
     toggle.disabled = aiBusy;
     document.getElementById("ai-toggle-label").textContent = on
-      ? "AI control is on"
-      : "Turn AI control on";
+      ? "AI coach is on"
+      : "Turn on your AI coach (recommended)";
   }
 
   function renderSites(policy) {
@@ -256,6 +262,7 @@
       renderAll(policy);
       show("dash");
       loadTokens();
+      loadWorkPasses();
     } catch (err) {
       document.getElementById("error-detail").textContent =
         "Something went wrong talking to SelfVeto (" +
@@ -389,6 +396,138 @@
     document
       .getElementById("ai-toggle")
       .addEventListener("click", function () { toggleAiControl(); });
+    ["on", "confirm", "off"].forEach(function (mode) {
+      document.getElementById("pass-" + mode).addEventListener("click", function () {
+        saveWorkPassSettings({ action: "settings", mode: mode });
+      });
+    });
+    document.getElementById("pass-hard").addEventListener("click", function () {
+      var on = document.getElementById("pass-hard").getAttribute("aria-checked") !== "true";
+      saveWorkPassSettings({ action: "settings", apply_in_hard_mode: on });
+    });
+  }
+
+  var workPassSnapshot = null;
+
+  function passNote(text, isError) {
+    var el = document.getElementById("pass-status");
+    el.textContent = text;
+    el.className = "copy-status" + (isError ? " error" : "");
+  }
+
+  function renderWorkPasses(snapshot) {
+    workPassSnapshot = snapshot;
+    if (!snapshot) return;
+    var mode = (snapshot.settings && snapshot.settings.mode) || "on";
+    ["on", "confirm", "off"].forEach(function (value) {
+      var button = document.getElementById("pass-" + value);
+      button.className = mode === value ? "btn-gold" : "btn-ghost";
+    });
+    var hard = !!(snapshot.settings && snapshot.settings.apply_in_hard_mode);
+    var hardButton = document.getElementById("pass-hard");
+    hardButton.setAttribute("aria-checked", hard ? "true" : "false");
+    document.getElementById("pass-hard-label").textContent = hard
+      ? "Work passes also apply in hard mode"
+      : "Hard mode still needs your commitment";
+    var list = document.getElementById("pass-list");
+    list.innerHTML = "";
+    var pending = snapshot.pending || [];
+    var active = (snapshot.active || []).filter(function (pass) {
+      return Date.parse(pass.expires_at) > Date.now();
+    });
+    if (pending.length === 0 && active.length === 0) {
+      var empty = document.createElement("li");
+      empty.textContent = "No work pass open. " +
+        (snapshot.remaining_daily_minutes != null
+          ? snapshot.remaining_daily_minutes + " minutes left today."
+          : "");
+      list.appendChild(empty);
+    }
+    function row(pass, waiting) {
+      var li = document.createElement("li");
+      var targets = (pass.apps || []).concat(pass.domains || []).join(", ");
+      li.textContent = (waiting ? "Waiting: " : "Open: ") + targets + " — " + pass.reason + " ";
+      if (waiting) {
+        var allow = document.createElement("button");
+        allow.type = "button";
+        allow.className = "btn-ghost btn-small";
+        allow.textContent = "Allow";
+        allow.addEventListener("click", function () {
+          saveWorkPassSettings({ action: "confirm", id: pass.id });
+        });
+        var deny = document.createElement("button");
+        deny.type = "button";
+        deny.className = "btn-ghost btn-small";
+        deny.textContent = "No";
+        deny.addEventListener("click", function () {
+          saveWorkPassSettings({ action: "deny", id: pass.id });
+        });
+        li.appendChild(allow);
+        li.appendChild(deny);
+      } else {
+        var end = document.createElement("button");
+        end.type = "button";
+        end.className = "btn-ghost btn-small";
+        end.textContent = "End now";
+        end.addEventListener("click", function () {
+          saveWorkPassSettings({ action: "revoke", id: pass.id });
+        });
+        li.appendChild(end);
+      }
+      list.appendChild(li);
+    }
+    pending.forEach(function (pass) { row(pass, true); });
+    active.forEach(function (pass) { row(pass, false); });
+  }
+
+  async function loadWorkPasses() {
+    try {
+      renderWorkPasses(await svWorkPass(currentSession.access_token));
+    } catch (err) {
+      passNote(err.message || "Couldn't load work passes.", true);
+    }
+  }
+
+  async function saveWorkPassSettings(payload) {
+    try {
+      var result = await svWorkPass(currentSession.access_token, payload);
+      if (result && result.settings) renderWorkPasses(result);
+      else await loadWorkPasses();
+      passNote(result && result.message ? result.message : "Saved.", false);
+    } catch (err) {
+      passNote(err.message || "That didn't save.", true);
+    }
+  }
+
+  function renderPrompts() {
+    var grid = document.getElementById("prompt-grid");
+    if (!grid || grid.childElementCount) return;
+    // One main prompt only (Houston, 2026-12-17).
+    (window.SV_MAIN_AI_PROMPT ? [window.SV_MAIN_AI_PROMPT] : (window.SV_AI_PROMPTS || []).slice(0, 1)).forEach(function (p) {
+      var li = document.createElement("li");
+      li.className = "prompt-card";
+      var tag = document.createElement("span");
+      tag.className = "prompt-tag";
+      tag.textContent = p.tag;
+      var h = document.createElement("strong");
+      h.textContent = p.title;
+      var t = document.createElement("p");
+      t.textContent = "\u201C" + p.text + "\u201D";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-ghost btn-small";
+      b.textContent = "Copy prompt";
+      b.addEventListener("click", function () {
+        svCopyText(p.text)
+          .then(function () { b.textContent = "Copied ✓"; })
+          .catch(function () { b.textContent = "Select and copy"; })
+          .then(function () {
+            setTimeout(function () { b.textContent = "Copy prompt"; }, 1800);
+          });
+      });
+      li.appendChild(tag); li.appendChild(h); li.appendChild(t); li.appendChild(b);
+      grid.appendChild(li);
+    });
   }
 
   // --- permanent connect tokens -------------------------------------------------
@@ -592,5 +731,6 @@
     load();
   }
 
+  renderPrompts();
   init();
 })();
