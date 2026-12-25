@@ -204,21 +204,38 @@
 
         <article class="dash-card wide" id="extension">
           <h2>Get the extension — VC for Web</h2>
-          <p class="card-sub">SelfVeto for your browser: it blocks the websites on the list above, and when you try to open one you get the same gate as the phone — a short breather on Gentle, a 45-second pause on Standard, or your set price on Hard mode. Going ahead lifts that one site for 15 minutes.</p>
+          <p class="card-sub">SelfVeto for your computer browser: it blocks the websites on the list above — open a blocked tab and you get the block page instead, with the same gate as the phone: a short breather on Gentle, a 45-second pause on Standard. On Hard mode, opening the blocked tab counts your set penalty (charged in batches, daily cap applies, reloads within a few minutes don't recount), and the block page shows what counted; opening it from there lifts that one site for 15 minutes with no second penalty.</p>
           <p style="margin:14px 0;">
             <a class="btn-gold" href="downloads/selfveto-vc-for-web.zip" download style="display:inline-block;text-decoration:none;">Download the extension (.zip)</a>
           </p>
           <ol class="steps">
             <li><strong>Download and unzip.</strong> Click the download button above, then unzip the file. You'll get a folder called <code>selfveto-vc-for-web</code>. Keep it somewhere permanent (like Documents) — Chrome loads the extension from that folder, so don't delete it after installing.</li>
-            <li><strong>Open the extensions page.</strong> In Chrome go to <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>) and turn on <strong>Developer mode</strong> (top right). This is only needed until the Chrome Web Store listing lands.</li>
+            <li><strong>Open the extensions page.</strong> In Chrome go to <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>, Brave: <code>brave://extensions</code>) and turn on <strong>Developer mode</strong> (top right). This is only needed until the Chrome Web Store listing lands.</li>
             <li><strong>Load it.</strong> Click <strong>Load unpacked</strong> and select the <code>selfveto-vc-for-web</code> folder. Pin the SelfVeto icon to your toolbar.</li>
             <li><strong>Pair by signing in.</strong> Click the SelfVeto icon and choose <strong>Continue with Google</strong> — with the <strong>same Google account</strong> you use in the app. That's the pairing: no codes, no keys to paste. The extension pulls your plan and blocked websites within about five minutes (or right away with its <strong>Sync now</strong> button).</li>
             <li><strong>Test it.</strong> Add <code>youtube.com</code> to your list above (or pick a site you know is on it), then open it in a new tab — you should get the SelfVeto block page instead of the site.</li>
           </ol>
-          <p style="color:var(--muted);font-size:0.94rem;">Works in Chrome and Edge. A one-click Chrome Web Store listing is coming; until then this download is the way in, and updates mean downloading the new zip and reloading the folder on the extensions page.</p>
+          <p style="color:var(--muted);font-size:0.94rem;">Works in Chrome, Edge, and Brave. A one-click Chrome Web Store listing is coming; until then this download is the way in, and updates mean downloading the new zip and reloading the folder on the extensions page.</p>
         </article>
 
       </div>
+
+      <!-- Delete account. Deliberately OUTSIDE the dashboard grid:
+           it must stay reachable for signed-in users with no plan
+           yet, not only once a plan loads. Shown by the inline
+           script below once a session is confirmed; signed-out
+           visitors get the sign-in notice above instead. This is
+           also the web deletion path Play asks for
+           (selfveto.com/app.html#delete-account). -->
+      <article class="dash-card wide" id="delete-account" hidden style="margin-top:20px;">
+        <h2>Delete account</h2>
+        <p class="card-sub">Permanently delete your account, your plan, your AI connections, and your history, and remove your saved card. This can't be undone and no copy is kept. Deleting never charges your card — a penalty balance that hasn't been charged yet is cancelled, not collected. Blocking stops on your phone the next time it syncs, and signing back in with the same Google account starts a brand-new account.</p>
+        <form class="site-form" id="delete-account-form">
+          <input type="text" id="delete-account-input" placeholder="Type DELETE to confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type DELETE to confirm account deletion">
+          <button type="submit" class="btn-ghost" id="delete-account-btn" disabled style="color:#E88B7D;border-color:#E88B7D;">Delete my account forever</button>
+        </form>
+        <p class="copy-status" id="delete-account-status" role="status"></p>
+      </article>
     </div>
   </main>
 
@@ -241,6 +258,109 @@
   <script src="qrcode.js"></script>
   <script src="connect.js"></script>
   <script src="app.js"></script>
+  <script>
+    // Delete account (see the card above). Self-contained on purpose:
+    // it only needs the session helpers from auth.js, so it keeps
+    // working whatever state the dashboard cards are in — including
+    // the no-plan state, where the grid never renders. The typed
+    // DELETE is re-checked server-side; a failure deletes nothing,
+    // clears nothing, and says so.
+    (function () {
+      "use strict";
+      var card = document.getElementById("delete-account");
+      var form = document.getElementById("delete-account-form");
+      var input = document.getElementById("delete-account-input");
+      var button = document.getElementById("delete-account-btn");
+      var status = document.getElementById("delete-account-status");
+      if (!card || !form || !input || !button || !status) return;
+      if (typeof svGetSession !== "function") return;
+
+      var busy = false;
+      function setStatus(message, isError) {
+        status.textContent = message || "";
+        status.className = "copy-status" + (isError ? " error" : "");
+      }
+      function refreshButton() {
+        button.disabled = busy || input.value !== "DELETE";
+      }
+      input.addEventListener("input", refreshButton);
+
+      // Reveal only for a signed-in visitor. getSession resolves
+      // from local storage, so this also covers the OAuth return.
+      svGetSession().then(function (result) {
+        if (result && result.session) card.hidden = false;
+      }).catch(function () { /* stay hidden; sign-in notice covers it */ });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (busy || input.value !== "DELETE") return;
+        busy = true;
+        refreshButton();
+        input.disabled = true;
+        setStatus("Deleting your account…", false);
+        // Fresh session at click time: the dashboard may have been
+        // open past the access token's hour, and supabase-js
+        // refreshes it underneath getSession.
+        svGetSession().then(function (result) {
+          var session = result && result.session;
+          if (!session) {
+            throw new Error("Your session has expired — sign in again, then delete. Nothing was deleted.");
+          }
+          return fetch(SELFVETO_SUPABASE_URL + "/functions/v1/delete-account", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + session.access_token,
+              apikey: SELFVETO_ANON_KEY,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ confirm: "DELETE" }),
+          });
+        }).then(function (response) {
+          return response.text().then(function (text) {
+            var parsed = null;
+            try { parsed = text ? JSON.parse(text) : null; } catch (e) { /* raw text below */ }
+            if (!response.ok) {
+              throw new Error(
+                (parsed && (parsed.hint || parsed.error)) ||
+                "Deletion didn't go through (" + response.status + "). Nothing was deleted — please try again."
+              );
+            }
+            return parsed;
+          });
+        }).then(function () {
+          // Gone server-side. Drop the local terms record too, then
+          // sign out (best-effort — the user no longer exists) and
+          // land on the home page.
+          try {
+            window.localStorage.removeItem(SELFVETO_TERMS_KEY);
+            // The session belongs to a user who no longer exists;
+            // don't leave it for the next visit to trip over if
+            // signOut's server call fails.
+            Object.keys(window.localStorage).forEach(function (key) {
+              if (key.indexOf("sb-") === 0 && key.slice(-11) === "-auth-token") {
+                window.localStorage.removeItem(key);
+              }
+            });
+          } catch (e) { /* private mode */ }
+          setStatus("Your account is deleted. Signing you out…", false);
+          if (typeof svSignOut === "function") {
+            svSignOut();
+          } else {
+            window.location.href = "index.html";
+          }
+        }).catch(function (error) {
+          busy = false;
+          input.disabled = false;
+          refreshButton();
+          setStatus(
+            (error && error.message) ||
+            "Deletion didn't go through. Nothing was deleted — please try again.",
+            true
+          );
+        });
+      });
+    })();
+  </script>
 
 </body>
 </html>
