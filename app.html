@@ -92,7 +92,8 @@
       <section id="state-noplan" hidden>
         <div class="notice">
           <strong>No plan yet.</strong><br>
-          You're signed in, but there's no active SelfVeto plan on this account yet. Set one up in the SelfVeto app — pick the apps, when they're blocked, and how strict — and it will show up here, connector and blocked websites included.
+          You're signed in, but there's no active SelfVeto plan on this account yet. Create one below, or set one up in the SelfVeto app — either way it shows up here, connector and blocked websites included.
+          <br><button type="button" class="btn-gold" id="new-plan-open-noplan">Create a new plan</button>
         </div>
       </section>
 
@@ -101,7 +102,7 @@
 
         <article class="dash-card">
           <h2>Your plan</h2>
-          <p class="card-sub">Set up and changed in the SelfVeto app; shown here exactly as your phone enforces it.</p>
+          <p class="card-sub">Shown here exactly as your phone enforces it. You can also start over with a new plan right here — connecting your AI and Hard mode stay the main event below.</p>
           <ul class="stat-list">
             <li>
               <span class="k">Mode</span>
@@ -124,6 +125,7 @@
             <h3 style="margin:20px 0 4px;font-size:1.02rem;">Blocked outright by your AI</h3>
             <ul class="sub-list" id="plan-ai-apps"></ul>
           </div>
+          <p style="margin-top:16px;"><button type="button" class="btn-ghost" id="new-plan-open">Create a new plan</button></p>
         </article>
 
         <article class="dash-card">
@@ -219,6 +221,47 @@
         </article>
 
       </div>
+
+
+      <!-- Create a new plan. Outside the grid like Delete account:
+           reachable with no plan yet and from the dashboard. Uses
+           the same onboarding submit → review → approve flow as
+           app setup; nothing changes until Approve. -->
+      <article class="dash-card wide" id="new-plan" hidden style="margin-top:20px;">
+        <h2>Create a new plan</h2>
+        <p class="card-sub">Pick what pulls you in, when it's blocked, and how strict. You'll review the plan in plain words before anything changes — approving replaces your current plan. Phone apps you picked in the app stay picked; this sets the windows, limits, strictness, and blocked websites.</p>
+        <form id="new-plan-form">
+          <h3 style="margin:18px 0 8px;font-size:1.02rem;">Apps that pull you in</h3>
+          <div id="new-plan-apps" style="display:flex;flex-wrap:wrap;gap:8px 18px;"></div>
+          <label style="display:block;margin-top:12px;"><input type="checkbox" id="new-plan-sites-too" checked> Also block their websites in the browser</label>
+          <h3 style="margin:20px 0 8px;font-size:1.02rem;">When they're blocked</h3>
+          <label style="display:block;"><input type="radio" name="new-plan-mode" value="always" checked> All day, every day</label>
+          <label style="display:block;"><input type="radio" name="new-plan-mode" value="focus_hours"> Focus hours
+            <input type="time" id="new-plan-start" value="09:00"> to <input type="time" id="new-plan-end" value="17:00"></label>
+          <label style="display:block;"><input type="radio" name="new-plan-mode" value="daily_limit"> Daily limit of
+            <select id="new-plan-limit"><option>5</option><option>10</option><option selected>15</option><option>30</option><option>60</option></select> minutes per app</label>
+          <h3 style="margin:20px 0 8px;font-size:1.02rem;">How strict</h3>
+          <label style="display:block;"><input type="radio" name="new-plan-strict" value="gentle"> Gentle — breathe or solve a quick problem, then it opens</label>
+          <label style="display:block;"><input type="radio" name="new-plan-strict" value="standard" checked> Standard — 45-second pause, then you decide</label>
+          <label style="display:block;"><input type="radio" name="new-plan-strict" value="hard"> Hard mode — opening early costs
+            $<input type="number" id="new-plan-penalty" value="2" min="2" step="1" style="width:64px;">,
+            capped at $<input type="number" id="new-plan-cap" value="15" min="0" step="1" style="width:64px;"> a day</label>
+          <p style="margin-top:18px;">
+            <button type="submit" class="btn-gold" id="new-plan-review">Review my plan</button>
+            <button type="button" class="btn-ghost" id="new-plan-cancel">Cancel</button>
+          </p>
+          <p class="copy-status" id="new-plan-status" role="status"></p>
+        </form>
+        <div id="new-plan-review-box" hidden>
+          <h3 style="margin:18px 0 8px;font-size:1.02rem;">Your new plan</h3>
+          <ul class="sub-list" id="new-plan-summary"></ul>
+          <p style="margin-top:14px;">
+            <button type="button" class="btn-gold" id="new-plan-approve">Approve — make this my plan</button>
+            <button type="button" class="btn-ghost" id="new-plan-back">Back to editing</button>
+          </p>
+          <p class="copy-status" id="new-plan-review-status" role="status"></p>
+        </div>
+      </article>
 
       <!-- Delete account. Deliberately OUTSIDE the dashboard grid:
            it must stay reachable for signed-in users with no plan

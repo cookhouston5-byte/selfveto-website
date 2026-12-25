@@ -1,11 +1,12 @@
 // SelfVeto website — dashboard logic (v2).
 //
 // Reads the caller's active policy from the same `policy` edge
-// function the app and the extension use, and renders it. Plan
-// structure (windows, limits, tier) is still the app's job, but two
+// function the app and the extension use, and renders it. Two
 // settings are editable right here through the policy function's
 // user-scoped POST actions: the blocked-websites list
 // (set_blocked_sites) and the AI-control flag (set_ai_controlled).
+// "Create a new plan" runs the onboarding submit → review →
+// approve flow, the same one app setup uses.
 // The Connect card manages permanent connect tokens (svag_…) through
 // the agent-tokens function: create (shown once, with a QR code for
 // phone pairing), list, revoke. The
@@ -654,6 +655,176 @@
     }
   }
 
+
+  // --- create a new plan ------------------------------------------------------
+  // Same onboarding flow as app setup: submit a setup payload, review
+  // the draft's plain-language summary, approve to make it active.
+  // Approving replaces the current plan (backend updates the active
+  // row in place); phone app picks stay phone-side.
+
+  var NEW_PLAN_APPS = [
+    ["YouTube", "com.google.android.youtube", "youtube.com"],
+    ["Instagram", "com.instagram.android", "instagram.com"],
+    ["TikTok", "com.zhiliaoapp.musically", "tiktok.com"],
+    ["Facebook", "com.facebook.katana", "facebook.com"],
+    ["X", "com.twitter.android", "x.com"],
+    ["Reddit", "com.reddit.frontpage", "reddit.com"],
+    ["Snapchat", "com.snapchat.android", "snapchat.com"],
+    ["Netflix", "com.netflix.mediaclient", "netflix.com"],
+    ["Spotify", "com.spotify.music", "spotify.com"],
+    ["Twitch", "com.twitch.android.app", "twitch.tv"],
+  ];
+  var newPlanBusy = false;
+  var newPlanDraftId = null;
+
+  function newPlanNote(text, isError) {
+    var el = document.getElementById("new-plan-status");
+    el.textContent = text;
+    el.className = "copy-status" + (isError ? " error" : "");
+  }
+
+  function openNewPlan() {
+    var card = document.getElementById("new-plan");
+    card.hidden = false;
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeNewPlan() {
+    document.getElementById("new-plan").hidden = true;
+    document.getElementById("new-plan-review-box").hidden = true;
+    document.getElementById("new-plan-form").hidden = false;
+    newPlanDraftId = null;
+    newPlanNote("", false);
+  }
+
+  function buildNewPlanSetup() {
+    var picked = NEW_PLAN_APPS.filter(function (app, i) {
+      return document.getElementById("new-plan-app-" + i).checked;
+    });
+    if (picked.length === 0) return null;
+    var labels = {};
+    picked.forEach(function (app) { labels[app[1]] = app[0].toLowerCase(); });
+    var mode = document.querySelector(
+      'input[name="new-plan-mode"]:checked').value;
+    var strictness = document.querySelector(
+      'input[name="new-plan-strict"]:checked').value;
+    var setup = {
+      selected_packages: picked.map(function (app) { return app[1]; }),
+      selected_labels: labels,
+      mode: mode,
+      strictness: strictness,
+    };
+    if (mode === "focus_hours") {
+      setup.focus_start = document.getElementById("new-plan-start").value || "09:00";
+      setup.focus_end = document.getElementById("new-plan-end").value || "17:00";
+    }
+    if (mode === "daily_limit") {
+      setup.daily_limit_minutes =
+        Number(document.getElementById("new-plan-limit").value) || 15;
+    }
+    if (document.getElementById("new-plan-sites-too").checked) {
+      setup.blocked_sites = picked.map(function (app) { return app[2]; });
+    }
+    // Unchecked: omit blocked_sites entirely so the backend keeps
+    // the current website list instead of wiping it.
+    if (strictness === "hard") {
+      var penalty = Math.round(
+        Number(document.getElementById("new-plan-penalty").value) * 100);
+      var cap = Math.round(
+        Number(document.getElementById("new-plan-cap").value) * 100);
+      setup.penalty = {
+        amount_cents: penalty > 0 ? penalty : 200,
+        daily_cap_cents: cap > 0 ? cap : null,
+      };
+    }
+    return setup;
+  }
+
+  async function reviewNewPlan(event) {
+    event.preventDefault();
+    if (newPlanBusy) return;
+    var setup = buildNewPlanSetup();
+    if (!setup) {
+      newPlanNote("Pick at least one app first.", true);
+      return;
+    }
+    newPlanBusy = true;
+    newPlanNote("Building your plan…", false);
+    try {
+      var result = await svOnboarding(currentSession.access_token, {
+        action: "submit",
+        setup: setup,
+      });
+      newPlanDraftId = result.interview_id;
+      var lines = (result.draft_policy &&
+        result.draft_policy.summary_lines) || [];
+      var list = document.getElementById("new-plan-summary");
+      list.innerHTML = "";
+      lines.forEach(function (line) {
+        var li = document.createElement("li");
+        li.textContent = line;
+        list.appendChild(li);
+      });
+      document.getElementById("new-plan-form").hidden = true;
+      document.getElementById("new-plan-review-box").hidden = false;
+      newPlanNote("", false);
+    } catch (err) {
+      newPlanNote(err.message || "Couldn't build that plan — try again.", true);
+    } finally {
+      newPlanBusy = false;
+    }
+  }
+
+  async function approveNewPlan() {
+    if (newPlanBusy || !newPlanDraftId) return;
+    newPlanBusy = true;
+    var status = document.getElementById("new-plan-review-status");
+    status.textContent = "Saving your plan…";
+    status.className = "copy-status";
+    try {
+      await svOnboarding(currentSession.access_token, {
+        action: "approve",
+        interview_id: newPlanDraftId,
+      });
+      closeNewPlan();
+      load();
+    } catch (err) {
+      status.textContent =
+        err.message || "Couldn't save that plan — your current plan is unchanged.";
+      status.className = "copy-status error";
+    } finally {
+      newPlanBusy = false;
+    }
+  }
+
+  function wireNewPlan() {
+    var box = document.getElementById("new-plan-apps");
+    NEW_PLAN_APPS.forEach(function (app, i) {
+      var label = document.createElement("label");
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.id = "new-plan-app-" + i;
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(" " + app[0]));
+      box.appendChild(label);
+    });
+    document.getElementById("new-plan-open")
+      .addEventListener("click", openNewPlan);
+    document.getElementById("new-plan-open-noplan")
+      .addEventListener("click", openNewPlan);
+    document.getElementById("new-plan-cancel")
+      .addEventListener("click", closeNewPlan);
+    document.getElementById("new-plan-form")
+      .addEventListener("submit", reviewNewPlan);
+    document.getElementById("new-plan-approve")
+      .addEventListener("click", approveNewPlan);
+    document.getElementById("new-plan-back")
+      .addEventListener("click", function () {
+        document.getElementById("new-plan-review-box").hidden = true;
+        document.getElementById("new-plan-form").hidden = false;
+      });
+  }
+
   function wireCopyButtons() {
     document
       .getElementById("copy-connector")
@@ -728,6 +899,7 @@
 
     wireCopyButtons();
     wireEditors();
+    wireNewPlan();
     load();
   }
 

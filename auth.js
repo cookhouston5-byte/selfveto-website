@@ -9,10 +9,13 @@
 //     (404 = no plan yet).
 //   - POST /functions/v1/policy → two user-scoped writes with the
 //     same JWT: { type: "set_blocked_sites", blocked_sites } and
-//     { type: "set_ai_controlled", ai_controlled }. Those are the
-//     ONLY policy writes the website makes — plan structure still
-//     changes in the app, and agent writes still go through
-//     ai-policy with a service credential a browser never holds.
+//     { type: "set_ai_controlled", ai_controlled }.
+//   - POST /functions/v1/onboarding → create a new plan from the
+//     dashboard: { action: "submit", setup } returns a draft to
+//     review, { action: "approve", interview_id } makes it the
+//     active plan — the same two-step flow the app's setup uses.
+//     Agent writes still go through ai-policy with a service
+//     credential a browser never holds.
 //
 // Loaded AFTER the supabase-js CDN script. Plain script, no modules,
 // no build step — GitHub Pages serves these files as-is.
@@ -234,6 +237,38 @@ async function svAgentTokens(accessToken, payload) {
   return parsed;
 }
 
+// Work passes — GET the list, or POST { action, ... }.
+// Throws an Error with the backend's own words.
+async function svWorkPass(accessToken, payload) {
+  var response = await fetch(
+    SELFVETO_SUPABASE_URL + "/functions/v1/work-pass",
+    {
+      method: payload ? "POST" : "GET",
+      headers: {
+        Authorization: "Bearer " + accessToken,
+        apikey: SELFVETO_ANON_KEY,
+        "Content-Type": "application/json",
+      },
+      body: payload ? JSON.stringify(payload) : undefined,
+    },
+  );
+  var text = await response.text();
+  var parsed = null;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch (e) {
+    // Non-JSON body — report raw text below.
+  }
+  if (!response.ok) {
+    throw new Error(
+      (parsed && (parsed.hint || parsed.error)) ||
+        text ||
+        "work pass request failed (" + response.status + ")",
+    );
+  }
+  return parsed;
+}
+
 // ---------------------------------------------------------------------------
 // Small shared helpers
 // ---------------------------------------------------------------------------
@@ -259,4 +294,43 @@ async function svCopyText(text) {
 
 function svMoney(cents) {
   return "$" + (cents / 100).toFixed(2);
+}
+
+// ---------------------------------------------------------------------------
+// Create a new plan — the onboarding function, same flow as app setup.
+// Payload is one of:
+//   { action: "submit", setup: { selected_packages, selected_labels,
+//       mode, focus_start, focus_end, daily_limit_minutes, strictness,
+//       blocked_sites?, penalty? } } → { interview_id, draft_policy }
+//   { action: "approve", interview_id } → { policy } (now active)
+//   { action: "discard", interview_id }
+// Nothing is enforced until approve; submit only stores a draft.
+// ---------------------------------------------------------------------------
+async function svOnboarding(accessToken, payload) {
+  var response = await fetch(
+    SELFVETO_SUPABASE_URL + "/functions/v1/onboarding",
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + accessToken,
+        apikey: SELFVETO_ANON_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+  var text = await response.text();
+  var parsed = null;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch (e) {
+    // Non-JSON body — fall through to the status-based error.
+  }
+  if (!response.ok) {
+    throw new Error(
+      (parsed && (parsed.hint || parsed.error)) ||
+        "plan request failed (" + response.status + ")",
+    );
+  }
+  return parsed;
 }
