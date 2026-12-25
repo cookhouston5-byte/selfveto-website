@@ -85,15 +85,18 @@
           <strong>Your plan didn't load.</strong><br>
           <span id="error-detail">Something went wrong talking to SelfVeto.</span>
           <br><button type="button" class="btn-ghost" id="retry-btn">Try again</button>
+          <button type="button" class="btn-ghost" id="switch-account-error-btn">Switch account</button>
+          <br><span class="muted">Signed in as <span id="error-email"></span>. If your plan is under a different email, switching accounts fixes this.</span>
         </div>
       </section>
 
       <!-- No plan yet -->
       <section id="state-noplan" hidden>
         <div class="notice">
-          <strong>No plan yet.</strong><br>
-          You're signed in, but there's no active SelfVeto plan on this account yet. Create one below, or set one up in the SelfVeto app — either way it shows up here, connector and blocked websites included.
-          <br><button type="button" class="btn-gold" id="new-plan-open-noplan">Create a new plan</button>
+          <strong>No plan on this account (<span id="noplan-email"></span>).</strong><br>
+          If your plan is under a different email — the one you use in the SelfVeto app — switch accounts and it will be here. Otherwise, create a plan below or set one up in the app.
+          <br><button type="button" class="btn-gold" id="switch-account-btn">Switch account</button>
+          <button type="button" class="btn-ghost" id="new-plan-open-noplan">Create a new plan</button>
         </div>
       </section>
 

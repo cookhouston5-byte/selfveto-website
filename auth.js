@@ -100,13 +100,20 @@ async function svGetSession() {
 // apps run. After Google, Supabase redirects back to `redirectTo`
 // (this site — app.html by default, so sign-in lands on the
 // dashboard); supabase-js picks the session out of the redirect.
-async function svSignInWithGoogle(redirectTo) {
+async function svSignInWithGoogle(redirectTo, opts) {
   var client = svClient();
   if (!client) throw new Error("sign-in unavailable");
   var target = redirectTo || svPageUrl("app.html");
+  var options = { redirectTo: target };
+  // Account-mismatch recovery: force Google's account picker so the
+  // user can choose the email their plan actually lives under,
+  // instead of silently re-signing into the same wrong account.
+  if (opts && opts.selectAccount) {
+    options.queryParams = { prompt: "select_account" };
+  }
   var result = await client.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: target },
+    options: options,
   });
   if (result.error) throw result.error;
 }
@@ -123,6 +130,16 @@ async function svSignOut() {
     }
   }
   window.location.href = svPageUrl("index.html");
+}
+
+// Switch accounts: sign out locally, then straight into Google sign-in
+// with the account picker forced. Used by the no-plan mismatch banner.
+async function svSwitchAccount() {
+  var client = svClient();
+  if (client) {
+    try { await client.auth.signOut(); } catch (e) { /* local clear is what matters */ }
+  }
+  await svSignInWithGoogle(svPageUrl("app.html"), { selectAccount: true });
 }
 
 // ---------------------------------------------------------------------------

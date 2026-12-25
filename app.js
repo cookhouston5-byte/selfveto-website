@@ -252,11 +252,19 @@
     renderSites(policy);
   }
 
-  async function load() {
+  function sessionEmail() {
+    return (currentSession && currentSession.user && currentSession.user.email) || "this account";
+  }
+
+  async function load(isRetry) {
     show("loading");
     try {
       var policy = await svFetchPolicy(currentSession.access_token);
       if (!policy) {
+        // 404 = signed in, but no plan on THIS account. The common
+        // cause is a second email: name the account and offer the
+        // switch instead of a bare "no plan yet".
+        document.getElementById("noplan-email").textContent = sessionEmail();
         show("noplan");
         return;
       }
@@ -265,10 +273,20 @@
       loadTokens();
       loadWorkPasses();
     } catch (err) {
+      var msg = (err && err.message) || "unknown error";
+      // "Failed to fetch" is the browser's opaque network/CORS error —
+      // often transient. Retry once automatically before bothering
+      // the user, and never present it raw.
+      if (!isRetry && /failed to fetch|network/i.test(msg)) {
+        await new Promise(function (r) { setTimeout(r, 1200); });
+        return load(true);
+      }
       document.getElementById("error-detail").textContent =
-        "Something went wrong talking to SelfVeto (" +
-        (err.message || "unknown error") +
-        "). Your plan on your phone is unaffected.";
+        (/failed to fetch|network/i.test(msg)
+          ? "Couldn't reach SelfVeto — check your connection and try again."
+          : "Something went wrong talking to SelfVeto (" + msg + ").") +
+        " Your plan on your phone is unaffected.";
+      document.getElementById("error-email").textContent = sessionEmail();
       show("error");
     }
   }
@@ -858,6 +876,14 @@
     document
       .getElementById("retry-btn")
       .addEventListener("click", function () { load(); });
+    ["switch-account-btn", "switch-account-error-btn"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", function () {
+        btn.disabled = true;
+        btn.textContent = "Switching…";
+        svSwitchAccount().catch(function () { svSignOut(); });
+      });
+    });
 
     if (!svSdkReady()) {
       document.getElementById("error-detail").textContent =
