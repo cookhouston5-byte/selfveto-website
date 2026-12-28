@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://selfveto.com/privacy.html">
   <title>Privacy Policy — SelfVeto</title>
   <meta name="description" content="SelfVeto Privacy Policy — what data the app handles and why, in plain language. We do not sell your personal data.">
   <link rel="icon" type="image/png" href="icon.png">
@@ -28,37 +29,46 @@
 
   <main class="legal">
     <h1>SelfVeto — Privacy Policy</h1>
-    <p class="version"><strong>Version 1.0 — Effective December 4, 2026</strong></p>
+    <p class="version"><strong>Version 1.1 — Effective December 20, 2026</strong></p>
 
     <p>SelfVeto is a screen-time and app-blocking tool. This policy explains what data the app handles and why, in plain language.</p>
 
     <h2>What we collect</h2>
     <ul>
       <li><strong>Account info:</strong> your email address and sign-in provider (Google, Apple, or email link) so you can sign in.</li>
-      <li><strong>Your plan:</strong> the apps and websites you choose to block, schedules, daily limits, strictness settings, and your stated goal — needed to enforce your plan on your device and sync it across your devices.</li>
-      <li><strong>Activity records:</strong> block/unlock events, excuse notes you write, breathing/problem unlocks, and focus sessions — shown back to you in your log, and used to apply your settings (for example, your daily penalty cap).</li>
-      <li><strong>Payment info:</strong> if you enable hard mode, our payment provider (Stripe) collects and stores your card details. We never see or store your full card number; we keep a reference to your Stripe customer and records of charges.</li>
-      <li><strong>Basic device data:</strong> app version and a device identifier for the service heartbeat, so sync and blocking stay reliable.</li>
+      <li><strong>Your plan:</strong> the apps and websites you choose to block, schedules, daily limits, app groups, strictness settings, and your stated goal (including answers you give in setup or an AI onboarding interview) — needed to enforce your plan on your device and sync it across your devices. Plan entries may name apps by their package name (for example <code>com.instagram.android</code>) or by a label.</li>
+      <li><strong>Apps to block:</strong> the package names of the apps you pick in setup or the app picker are uploaded to your account so your plan syncs and a connected AI can see and edit the same list your phone enforces. The full list of apps installed on your phone never leaves your device, and the display labels of your picked apps are not sent with that list.</li>
+      <li><strong>Plan-edit reasons:</strong> if your plan's strictness asks you to write why you want to edit your plan, that reason is stored on your account so your connected AI can read it.</li>
+      <li><strong>Activity records:</strong> penalty/unlock events (including which app was unlocked, the amount, and the charge status), work passes (the apps or sites covered, the reason given, and the duration), and focus sessions — shown back to you and used to apply your settings (for example, your daily penalty cap). If you created records through another SelfVeto surface that still offers a written-reason flow (for example the browser extension), those entries are stored on your account the same way. The Android app itself has no written-excuse flow.</li>
+      <li><strong>Payment info:</strong> if you enable hard mode, our payment provider (Stripe) collects and stores your card details. We never see or store your full card number; we keep a reference to your Stripe customer, the card brand and last four digits for display, and records of charges.</li>
+      <li><strong>Basic device data:</strong> app version and a per-install device identifier for the service heartbeat, so sync and blocking stay reliable.</li>
+    </ul>
+
+    <h2>What stays on your phone</h2>
+    <ul>
+      <li><strong>Browser address-bar checks:</strong> in known web browsers only, SelfVeto reads the browser's address bar and compares the site against your blocked-sites list <strong>on your phone</strong>. The address is never stored, logged, or sent anywhere. SelfVeto never reads page content, what you type, your messages, your photos, or your browsing history.</li>
+      <li><strong>App usage time:</strong> how long each app has been used today is read on your phone to enforce daily limits and is not uploaded.</li>
+      <li><strong>Your installed-apps list:</strong> used on your phone so you can pick what to block; only the package names you pick are uploaded, as described above.</li>
     </ul>
 
     <h2>What we do NOT do</h2>
     <ul>
       <li>We do <strong>not</strong> sell your personal data.</li>
-      <li>We do <strong>not</strong> read the content of your other apps, your messages, your photos, or your browsing history. Website blocking uses only the list of sites <strong>you</strong> put on your block list.</li>
-      <li>We do <strong>not</strong> use your excuse notes or goals to advertise to you.</li>
+      <li>We do <strong>not</strong> use your plan, your reasons, or your goals to advertise to you.</li>
+      <li>We do <strong>not</strong> include advertising or third-party analytics trackers in the app.</li>
     </ul>
 
     <h2>The AI connector</h2>
-    <p>If you connect a third-party AI (for example Muse, Claude, or Grok), that AI can access your plan, your focus summary, and your recent excuse log <strong>through your connection and under your instructions</strong>. That provider's own privacy policy governs what they do with data on their side. Disconnect at any time.</p>
+    <p>If you connect a third-party AI (for example Muse, Claude, or Grok), that AI can access your plan — including your Apps-to-block package names and blocked websites — your focus summary, your plan-edit reasons, your work passes, and any written-reason records on your account, <strong>through your connection and under your instructions</strong>. With AI control on, it can also change your plan. That provider's own privacy policy governs what they do with data on their side. Disconnect at any time, and you can turn AI control off in the app.</p>
 
     <h2>Where data lives</h2>
-    <p>Data is stored with our backend provider (Supabase) and processed by our payment provider (Stripe) if you use paid features. We keep your data while your account is active; when you delete your account, we delete your plan, logs, and account info, except records we must keep for legal or payment-dispute reasons.</p>
+    <p>Data is stored with our backend provider (Supabase) and processed by our payment provider (Stripe) if you use paid features. Data is encrypted in transit (HTTPS). We keep your data while your account is active; when you delete your account, we delete your plan, logs, and account info, except records we must keep for legal or payment-dispute reasons.</p>
 
     <h2>Your choices</h2>
     <ul>
-      <li>See and change your plan and logs in the app at any time.</li>
-      <li>Turn off any feature (including hard mode) at any time.</li>
-      <li>Delete your account and data by emailing <strong>theaiagentbiz@gmail.com</strong> — we process deletion requests within 30 days.</li>
+      <li>See and change your plan in the app at any time.</li>
+      <li>Turn off any feature (including hard mode and AI control) at any time.</li>
+      <li>Delete your account and its data in the app (Settings) or on the SelfVeto website. You can also email us to ask for deletion.</li>
     </ul>
 
     <h2>Children</h2>
