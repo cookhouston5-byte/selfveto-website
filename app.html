@@ -247,7 +247,7 @@
           <label style="display:block;"><input type="radio" name="new-plan-strict" value="gentle"> Gentle — breathe or solve a quick problem, then it opens</label>
           <label style="display:block;"><input type="radio" name="new-plan-strict" value="standard" checked> Standard — 45-second pause, then you decide</label>
           <label style="display:block;"><input type="radio" name="new-plan-strict" value="hard"> Hard mode — opening early costs
-            $<input type="number" id="new-plan-penalty" value="2" min="2" step="1" style="width:64px;">,
+            $<input type="number" id="new-plan-penalty" value="2" min="0.5" step="0.5" style="width:64px;"> ($2 is the default — start at $0.50 and raise it when you're ready),
             capped at $<input type="number" id="new-plan-cap" value="15" min="0" step="1" style="width:64px;"> a day</label>
           <p style="margin-top:18px;">
             <button type="submit" class="btn-gold" id="new-plan-review">Review my plan</button>
