@@ -27,7 +27,24 @@
   var currentSession = null;
   var currentPolicy = null;
   var sitesBusy = false;
+  var checklistPlan = false;
+  var checklistToken = null; // null = not loaded yet
   var aiBusy = false;
+
+  function renderChecklist() {
+    var card = document.getElementById("firstrun");
+    if (!card) return;
+    if (checklistPlan && checklistToken) { card.hidden = true; return; }
+    card.hidden = false;
+    [["check-plan", checklistPlan], ["check-ai", !!checklistToken]].forEach(function (pair) {
+      var li = document.getElementById(pair[0]);
+      if (!li) return;
+      li.classList.toggle("done", pair[1]);
+      li.querySelector(".check-mark").textContent = pair[1] ? "\u2713" : (pair[0] === "check-plan" ? "1" : "2");
+      var action = document.getElementById(pair[0] + "-action");
+      if (action) action.hidden = pair[1] || (pair[0] === "check-ai" && !checklistPlan);
+    });
+  }
 
   function show(name) {
     Object.keys(states).forEach(function (key) {
@@ -265,9 +282,14 @@
         // cause is a second email: name the account and offer the
         // switch instead of a bare "no plan yet".
         document.getElementById("noplan-email").textContent = sessionEmail();
+        checklistPlan = false;
+        renderChecklist();
+        loadTokens();
         show("noplan");
         return;
       }
+      checklistPlan = true;
+      renderChecklist();
       renderAll(policy);
       show("dash");
       loadTokens();
@@ -576,6 +598,8 @@
     var list = document.getElementById("token-list");
     list.innerHTML = "";
     var live = (credentials || []).filter(function (c) { return !c.revoked_at; });
+    checklistToken = live.length > 0;
+    renderChecklist();
     document.getElementById("tokens-empty").hidden = live.length > 0;
     live.forEach(function (cred) {
       var li = document.createElement("li");
@@ -829,6 +853,8 @@
     document.getElementById("new-plan-open")
       .addEventListener("click", openNewPlan);
     document.getElementById("new-plan-open-noplan")
+      .addEventListener("click", openNewPlan);
+    document.getElementById("check-plan-btn")
       .addEventListener("click", openNewPlan);
     document.getElementById("new-plan-cancel")
       .addEventListener("click", closeNewPlan);

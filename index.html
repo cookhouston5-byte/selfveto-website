@@ -27,6 +27,7 @@
         <a href="#features">Features</a>
         <a href="#connect-ai">Connect your AI</a>
         <a href="app.html">Dashboard</a>
+        <a class="nav-login" id="nav-login" href="#signin-card">Log in</a>
         <a href="terms.html">Terms</a>
         <a href="privacy.html">Privacy</a>
       </nav>
@@ -63,10 +64,16 @@
         <img class="hero-icon" src="icon.png" alt="SelfVeto Moai icon">
         <p class="subline">This app connects with your AI and keeps you on task. Pick the apps that pull you in, choose when they're blocked and how strict — SelfVeto holds the line.</p>
 
+        <div class="hero-cta">
+          <a class="btn-gold" href="#signin-card">Log in / set up your plan</a>
+          <a class="btn-ghost" href="#extension">Get the browser extension</a>
+        </div>
+        <p class="hero-cta-note">No app yet? That's fine — log in here, set up your plan, and connect your AI from this website. The app and extension just enforce the plan you make.</p>
+
         <div class="signin-card" id="signin-card">
           <div id="signin-form">
-            <h2>Sign in to your plan</h2>
-            <p>Same account as the app — your plan, your blocked websites, and your AI connector all live here.</p>
+            <h2>Log in or get started</h2>
+            <p>New here or already using the app — same Google account either way. After you log in you can set up your plan and connect your AI right on the dashboard, app or no app.</p>
             <button type="button" class="btn-gold" id="google-signin">Continue with Google</button>
             <p class="agree-note">By continuing, you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
             <p class="signin-note">Continue with Apple is coming later.</p>
@@ -203,6 +210,8 @@
             (session.user && session.user.email) || "your account";
           form.hidden = true;
           box.hidden = false;
+          var navLogin = document.getElementById("nav-login");
+          if (navLogin) { navLogin.textContent = "Your dashboard"; navLogin.href = "app.html"; }
         }
       }).catch(function () {
         // Stay on the sign-in form; the button above still works.

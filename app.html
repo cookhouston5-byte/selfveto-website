@@ -64,6 +64,23 @@
     </div>
 
     <div class="wrap">
+      <!-- First-run checklist: shown until plan + AI token exist -->
+      <article class="dash-card wide" id="firstrun" hidden style="margin-bottom:20px;">
+        <h2>Getting started</h2>
+        <p class="card-sub">Three steps, all doable from this website — no app required to start.</p>
+        <ol class="check-list">
+          <li id="check-plan"><span class="check-mark" aria-hidden="true">1</span>
+            <span class="check-body"><strong>Set up your plan</strong> — pick what pulls you in, when it's blocked, and how strict.
+            <span class="check-action" id="check-plan-action"><button type="button" class="btn-gold btn-small" id="check-plan-btn">Create my plan</button></span></span></li>
+          <li id="check-ai"><span class="check-mark" aria-hidden="true">2</span>
+            <span class="check-body"><strong>Connect your AI</strong> — paste the connector link into Claude, Grok, or Muse, or create a connect token / QR code.
+            <span class="check-action" id="check-ai-action"><a class="btn-ghost btn-small" href="#connect-card">Connect your AI</a></span></span></li>
+          <li id="check-ext"><span class="check-mark" aria-hidden="true">3</span>
+            <span class="check-body"><strong>Get the app or extension</strong> — the phone app blocks apps (coming to Google Play), and the browser extension blocks websites on your computer.
+            <span class="check-action"><a class="btn-ghost btn-small" href="#extension">Get the extension</a></span></span></li>
+        </ol>
+      </article>
+
       <!-- Loading -->
       <section id="state-loading">
         <div class="notice"><strong>Loading your plan…</strong></div>
@@ -72,9 +89,9 @@
       <!-- Signed out -->
       <section id="state-signedout" hidden>
         <div class="notice">
-          <strong>You're not signed in.</strong><br>
-          Sign in with the same Google account you use in the app and your plan, blocked websites, and connector will be here.
-          <br><a class="btn-gold" href="index.html">Continue with Google</a>
+          <strong>Log in to set up your plan.</strong><br>
+          You don't need the app first. Log in with Google and you can create your plan, connect your AI, and get the browser extension right here — if you already use the app, use the same Google account and your plan will be here.
+          <br><a class="btn-gold" href="index.html#signin-card">Log in with Google</a>
           <p class="status-line error" id="signedout-status" role="status"></p>
         </div>
       </section>
@@ -94,7 +111,7 @@
       <section id="state-noplan" hidden>
         <div class="notice">
           <strong>No plan on this account (<span id="noplan-email"></span>).</strong><br>
-          If your plan is under a different email — the one you use in the SelfVeto app — switch accounts and it will be here. Otherwise, create a plan below or set one up in the app.
+          If your plan is under a different email — the one you use in the SelfVeto app — switch accounts and it will be here. Otherwise, create your plan right here below — no app needed — then connect your AI.
           <br><button type="button" class="btn-gold" id="switch-account-btn">Switch account</button>
           <button type="button" class="btn-ghost" id="new-plan-open-noplan">Create a new plan</button>
         </div>
@@ -131,7 +148,7 @@
           <p style="margin-top:16px;"><button type="button" class="btn-ghost" id="new-plan-open">Create a new plan</button></p>
         </article>
 
-        <article class="dash-card">
+        <article class="dash-card" id="connect-card">
           <h2 class="glow-title">Connect your AI <span class="badge-rec">Recommended</span></h2>
           <p class="card-sub">Your AI can coach you — if you connect it. Paste the connector link into Claude, Grok, or Muse, sign in, and approve — that's it, no token to copy. Your AI can then see your plan, start focus sessions, and adjust your limits — always with your permission, and it can never change what you pay. Blocking keeps working whether or not you connect anything.</p>
           <div class="code-row">
